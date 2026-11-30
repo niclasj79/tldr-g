@@ -8,7 +8,7 @@ Take a file, take a rule, take the whole directory. Apache-2.0.
 |---|---|---|
 | [`content-addressing/`](content-addressing/) | Hash the content, not the checkout. And hash identifiers that survive an algorithm migration. | ~170 lines, zero deps |
 | [`open-core-boundary/`](open-core-boundary/) | Prove that everything your published repo imports is actually in your published repo. | ~230 lines, stdlib only |
-| [`agent-harness/`](agent-harness/) | The contract you hand a coding agent instead of a prompt, plus four disciplines that fire on observations. | documents |
+| [`agent-harness/`](agent-harness/) | Research Factory starter kit: task contract, verdict/dead-ends/pre-reg templates, render-not-journal scaffold, five reactive disciplines, plus `work_items.py` and `doc_budget_check.py`. | docs + 2 stdlib tools |
 
 Each carries the specific incident that produced it. That is deliberate: a rule with a story attached gets followed, and a rule that reads as generic best practice gets skimmed.
 
@@ -16,6 +16,7 @@ Each carries the specific incident that produced it. That is deliberate: a rule 
 - The boundary scanner exists because a developer's clean clone of our published repo failed its own test suite on the first `pytest`.
 - The cost gate exists because an "$8–12" estimate hit ~$60 on a 20-instance slice, and was aborted before reaching the ~$900 the full run was heading for.
 - The operator-surface section of the task contract exists because we shipped a feature that was fully tested, fully merged, and completely unreachable for six days.
+- The detector-to-actuator discipline exists because ~13 consecutive daily briefs flagged the same stale files with no consumer, and an automated run that planned 10–12 optional advisor checks made 1 (with 25 subagents calling it 0 times).
 
 ## Running the tests
 
@@ -23,7 +24,7 @@ Each carries the specific incident that produced it. That is deliberate: a rule 
 pytest primitives/
 ```
 
-20 tests over the two code bundles. Each is named for the failure it prevents rather than the function it calls.
+62 tests across all three bundles. Each is named for the failure it prevents rather than the function it calls.
 
 ## Why these and not others
 

@@ -1,18 +1,62 @@
-# An agent-harness starter kit
+# An agent-harness starter kit (Research Factory edition)
 
-The scaffolding a small team uses to delegate real engineering work to coding agents and get back work that can be merged. Extracted from a working setup, generalized, and stripped of anything project-specific.
+The scaffolding a small team uses to delegate real engineering and research work to coding agents and get back **verdicts that hold up** and **code that can be merged**. Extracted from a working setup, generalized, and stripped of anything project-specific.
 
-Four files:
+Nothing here is a framework. There is no runtime, no daemon, nothing to install, and no dependency on a particular agent product. It is a set of markdown templates, five reactive disciplines, and two standard-library Python scripts — drop any piece into your repository and run it directly.
+
+---
+
+## What is in this kit
+
+### 1. Contracts & research templates
 
 | File | What it is |
 |---|---|
-| [`task-contract-template.md`](task-contract-template.md) | The contract you hand an agent instead of a prompt |
-| [`disciplines/search-before-invent.md`](disciplines/search-before-invent.md) | Fires before any quick fix — look for the solution you already designed |
-| [`disciplines/cost-gate.md`](disciplines/cost-gate.md) | Fires before any priced batch call — count, don't estimate |
-| [`disciplines/known-technique-check.md`](disciplines/known-technique-check.md) | Fires before hand-rolling an algorithm someone already solved |
-| [`disciplines/method-extraction.md`](disciplines/method-extraction.md) | Fires after a notable run — turn what worked into a standing rule |
+| [`task-contract-template.md`](task-contract-template.md) | The contract you hand a coding agent instead of a prompt |
+| [`templates/verdict-ledger-template.md`](templates/verdict-ledger-template.md) | Provisional verdicts carrying belief delta, plan delta, coverage, and `reopen if` |
+| [`templates/dead-ends-register-template.md`](templates/dead-ends-register-template.md) | Failed approaches and refuted diagnoses with measured causes and `reopen if` |
+| [`templates/experiment-prereg-template.md`](templates/experiment-prereg-template.md) | Pre-registration & kill-bar card separating directional probes from decision gates |
 
-Nothing here is a framework. There is no runtime, nothing to install, and no dependency on a particular agent product. It is a set of documents and one template, which is the point.
+### 2. Render-not-journal starter scaffold
+
+Blank, commented templates for the four root state files of an agentic repository:
+
+| Template | Copy to | Role |
+|---|---|---|
+| [`templates/scaffold/focus-template.md`](templates/scaffold/focus-template.md) | `FOCUS.md` | Current priority + max-3 carryover; rewritten in place |
+| [`templates/scaffold/memory-template.md`](templates/scaffold/memory-template.md) | `memory.md` | Byte-budgeted render of standing truth, never a dated journal |
+| [`templates/scaffold/gotchas-template.md`](templates/scaffold/gotchas-template.md) | `GOTCHAS.md` | Expensive operational traps (not pruned on age) |
+| [`templates/scaffold/parking-lot-template.md`](templates/scaffold/parking-lot-template.md) | `PARKING_LOT.md` | Write-only idea inbox drained on a fixed review cadence |
+
+### 3. Five reactive disciplines
+
+| File | Fires on |
+|---|---|
+| [`disciplines/search-before-invent.md`](disciplines/search-before-invent.md) | Before any quick fix — search your own notes and dead-ends register first |
+| [`disciplines/cost-gate.md`](disciplines/cost-gate.md) | Before any priced batch call — read the loop and count with arithmetic |
+| [`disciplines/known-technique-check.md`](disciplines/known-technique-check.md) | Before hand-rolling a deterministic algorithm someone already solved |
+| [`disciplines/method-extraction.md`](disciplines/method-extraction.md) | After a notable run — diff against existing rules before adding anything |
+| [`disciplines/detector-actuator.md`](disciplines/detector-actuator.md) | When adding checks or seeing repeat warnings — route every flag to an owner, make reviews numbered gating steps, encode human catches the same day |
+
+### 4. Two zero-dependency tools ([`tools/README.md`](tools/README.md))
+
+| Script | What it enforces |
+|---|---|
+| [`tools/work_items.py`](tools/work_items.py) | Markdown-native task graph: one file per item, typed `blocked_by` edges, non-blocking `discovered_from` triage, append-only `events.jsonl`, and character-bounded `prime` context renders |
+| [`tools/doc_budget_check.py`](tools/doc_budget_check.py) | Context-budget byte cap, per-folder durability staleness clocks (`durability: stable` exempt), broken relative & `[[wikilink]]` checks, and declared SSOT metric drift — driven by [`tools/doc-budget.example.json`](tools/doc-budget.example.json) |
+
+---
+
+## From software factory to research factory: the four moves
+
+A software factory ships merged changes; its quality signal is a green test suite. Once agents write most of the code, **validation — not generation — becomes the bottleneck**, and the unit of output that actually moves a project is a **verdict that changes a plan**.
+
+The artifacts above map directly onto four recurring moves upstream of the build loop:
+
+1. **Challenge the premise.** Before patching a suspected bug or reviving an old idea, reproduce against verbatim inputs and search what you already learned (`disciplines/search-before-invent.md`, `templates/dead-ends-register-template.md`).
+2. **Design a test that can change your mind.** Freeze the metric, coverage guardrail, sample size, and decision bar *before* running — and declare whether a run is a small directional **probe** (redirects only, never kills) or a powered **kill-bar evaluation** (`templates/experiment-prereg-template.md`, `disciplines/cost-gate.md`).
+3. **Make the critical check happen.** Optional review steps left to agent judgment get skipped; warnings with no consumer get ignored. Make checkpoints numbered gating steps, re-run decisive numbers, name the most damning issue first, and enforce budgets mechanically (`disciplines/detector-actuator.md`, `task-contract-template.md`, `tools/doc_budget_check.py`).
+4. **Carry the verdict forward.** Record provisional verdicts with belief delta, plan delta, and `reopen if`; sweep stale `"in flight"` plans immediately; keep active state as compact renders and machine-readable work items (`templates/verdict-ledger-template.md`, `templates/scaffold/`, `tools/work_items.py`).
 
 ---
 
@@ -26,9 +70,9 @@ The fix is a level-of-detail split, and a budget that forces the split to happen
 - **Depth** — loaded on match. Worked examples, procedures, incident logs. Each depth document declares when it applies, and the kernel points at it.
 - **Archive** — not loaded. History and sweep logs, recoverable from version control when someone actually needs them.
 
-The rule that makes it stick: **new always-on text must displace equivalent existing text, or ship as depth.** "This is individually worth including" is not the bar — if it were, everything would qualify and nothing would ever be removed. The budget is the bar.
+The rule that makes it stick: **new always-on text must displace equivalent existing text, or ship as depth.** "This is individually worth including" is not the bar — if it were, everything would qualify and nothing would ever be removed. The budget is the bar, and [`tools/doc_budget_check.py`](tools/doc_budget_check.py) enforces it in CI or pre-commit.
 
-The second half is that a depth document's **trigger description is as carefully written as its content**, including the negative cases. A discipline that fires on everything gets ignored on everything. Each file below opens with when it applies and, explicitly, when it does not.
+The second half is that a depth document's **trigger description is as carefully written as its content**, including the negative cases. A discipline that fires on everything gets ignored on everything. Each file in `disciplines/` opens with when it applies and, explicitly, when it does not.
 
 ## The contract, and the one idea in it
 
@@ -40,7 +84,7 @@ Not "true." *Demonstrable.* "The API is faster" is unverifiable from a transcrip
 
 This one constraint does most of the work. It makes underspecified tasks obvious *before* you fire them, because a clause you cannot phrase demonstrably is a clause you have not thought through.
 
-The rest of the template exists to answer questions the agent will otherwise answer for itself, wrongly:
+The rest of [`task-contract-template.md`](task-contract-template.md) exists to answer questions the agent will otherwise answer for itself, wrongly:
 
 - **What it composes with** — the already-shipped things it must not reinvent.
 - **Who evaluates it, and for what** — a named reviewer with a named focus beats "review the PR."
@@ -49,21 +93,9 @@ The rest of the template exists to answer questions the agent will otherwise ans
 - **An operator surface section** — if the task ships a capability, how does a human trigger it, and how do they confirm it fired? We added this after shipping a feature that was fully tested and completely unreachable: no endpoint, no command, no way to run it on real data for six days. Asked at contract-writing time, the answer costs one line.
 - **A finalize runbook** — written *before* firing, usable cold. Agents hit rate limits and context ceilings mid-task. Someone has to finish, possibly days later, without the conversation. If that runbook only makes sense to whoever was in the session, it is not a runbook.
 
-## The four disciplines
-
-They are reactive, not procedural. Each fires on an observation rather than at a step, which is why they are separate documents rather than checklist items.
-
-**Search before invent.** Before any quick fix, threshold bump, or special case: search your own accumulated design notes first. The default failure mode of a capable agent is to generate a fresh solution rather than retrieve the one you already designed and forgot. Watch for the phrasings — *"let me just"*, *"for now"*, *"temporarily"*.
-
-**Cost gate.** Before any batch of priced API calls: read the code path, read the response shape, anchor to a prior measured run, and count the calls with arithmetic. Never estimate by feel. Above a threshold, run three units first and multiply. Ours exists because an "$8–12" estimate hit roughly $60 on a 20-instance slice and was aborted before it reached the ~$900 the full run was heading for — a 15× error on spend, entirely from not reading the code path that decided how many calls happened.
-
-**Known-technique check.** Before hand-rolling a deterministic component — tokenizing, matching, ranking, normalizing — name the established solution and ask whether it is within reach. Usually it is a library you already have installed. Ships with a log of the times the simple version went in first and had to be redone.
-
-**Method extraction.** After a notable run, read the transcript and ask which disciplines actually produced the outcome. Then — and this is the part that keeps the harness from bloating — **diff against what you already have** before writing anything. Most extracted lessons are restatements. The genuinely new ones get routed: a recurring reactive one becomes kernel, a situational one becomes depth, a one-off becomes a note in your gotchas file.
-
 ## What we would tell you before adopting any of it
 
-**Start with the contract template alone.** It is most of the value. The disciplines are worth more once you have run enough tasks to recognise the failures they name — adopted cold, they are just more text.
+**Start with two files, not the whole folder.** Copy [`task-contract-template.md`](task-contract-template.md) for your next non-trivial coding task, and [`templates/verdict-ledger-template.md`](templates/verdict-ledger-template.md) the next time an experiment changes a plan. Add the disciplines and tools once you recognise the failure modes they name — adopted cold, they are just more text.
 
 **Write your own incidents into them.** Every rule here carries the specific failure that produced it, and that is not decoration: a rule with a story attached gets followed, and a rule that reads as generic best practice gets skimmed. Ours will not resonate with your team. Yours will.
 

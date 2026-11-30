@@ -1088,7 +1088,7 @@ const help = {
   about: {
     title: 'What is TLDR-G?',
     /** One sentence, before any elaboration. */
-    lede: 'A knowledge rendering engine. Given a question, it renders the shortest sufficient view of a corpus — rather than retrieving a pile of documents and leaving the reading to you.',
+    lede: 'The knowledge rendering engine. Given a question, it renders the shortest sufficient view of a corpus — rather than retrieving a pile of documents and leaving the reading to you.',
     points: [
       {
         id: 'render',

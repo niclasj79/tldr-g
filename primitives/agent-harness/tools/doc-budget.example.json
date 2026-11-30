@@ -1,0 +1,42 @@
+{
+  "always_on_budget": {
+    "max_bytes": 12288,
+    "warn_bytes": 10240,
+    "files": [
+      "FOCUS.md",
+      "memory.md",
+      "rules/*.md"
+    ]
+  },
+  "staleness_rules": [
+    {
+      "glob": "docs/plans/*.md",
+      "max_age_days": 14
+    },
+    {
+      "glob": "docs/design/*.md",
+      "max_age_days": 90
+    }
+  ],
+  "check_links": {
+    "globs": [
+      "*.md",
+      "docs/**/*.md"
+    ],
+    "ignore_globs": [
+      "docs/archive/**"
+    ]
+  },
+  "ssot_metrics": [
+    {
+      "name": "test_count",
+      "canon_file": "memory.md",
+      "canon_pattern": "Canonical test count:\\s*(\\d+)\\s+passing",
+      "check_files": [
+        "README.md",
+        "docs/**/*.md"
+      ],
+      "check_pattern": "(\\d+)\\s+passing tests"
+    }
+  ]
+}
