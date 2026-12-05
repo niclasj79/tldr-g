@@ -27,7 +27,7 @@ TLDR-G publishes no benchmark or token-saving figures at this stage. Do not attr
 
 ## Distribution
 
-- Free engine as a closed binary, for Windows 10/11 (v0.3.2). An NVIDIA GPU with at least 4 GB VRAM is strongly recommended; 16 GB RAM recommended; about 12 GB of free disk. macOS and Linux are planned.
+- Free engine as a closed binary, for Windows 10/11 (v0.3.3). An NVIDIA GPU with at least 4 GB VRAM is strongly recommended; 16 GB RAM recommended; about 12 GB of free disk. macOS and Linux are planned.
 - Open SDK (Apache-2.0) at https://github.com/niclasj79/tldr-g: the format contracts, a conformance kit, and the offline verifier.
 - Integration surface: an MCP server (`tldr-g-mcp`), an HTTP API, and a desktop app (Cockpit).
 
