@@ -1,0 +1,22 @@
+{
+  "attestation_version": 1,
+  "payload_type": "release_verdict",
+  "payload_hash": "sha256:0af4775ad0c554709e697a7ab8f5f146331d9ea02ec0358f545e646c5d62060e",
+  "signed_at": "2026-12-07T00:00:00+00:00",
+  "signed_by": "conformance-vector",
+  "key_id": "ed25519:3833803958813aea",
+  "public_key": "pO5MRWXAEzzJcmN/6xTKT1pfQKCzz+KZqmAUO81giCQ=",
+  "payload": {
+    "verdict": "NO_GO",
+    "release": "conformance-vector-1",
+    "reasons": [
+      {
+        "rule": "revoked_waiver",
+        "finding": "F-01",
+        "waiver": "D-01",
+        "superseded_by": "D-02"
+      }
+    ]
+  },
+  "signature": "TlVFdRrru1cTv2LGxW0bMx3fFUsyZrkMV/EDzi4s70RkGBEj6Zbz3QJplnu/iJBMCNhok2JKgRBzQgr4rg40Aw=="
+}

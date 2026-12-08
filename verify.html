@@ -538,7 +538,18 @@ async function verifyEnvelopeText(text) {
 
 const $ = (id) => document.getElementById(id);
 
-function render(res) {
+function clearVerdict() {
+  const box = $("verdict");
+  box.className = "verdict";
+  $("glyph").textContent = "";
+  $("headline").textContent = "";
+  $("banner-sub").textContent = "";
+  $("reason").textContent = "";
+  $("fields").innerHTML = "";
+  $("checks").innerHTML = "";
+}
+
+function render(res, fileName) {
   const box = $("verdict");
   box.className = "verdict";
   void box.offsetWidth; // restart the banner's landing on every check
@@ -553,6 +564,7 @@ function render(res) {
   const rows = [];
   const i = res.info || {};
   const add = (label, val) => { if (val) rows.push([label, val]); };
+  add("File", fileName);
   add("Type", i.payload_type);
   add("Signed by", i.signed_by);
   add("Signed at", i.signed_at);
@@ -577,15 +589,37 @@ function render(res) {
   box.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
-async function handleText(text) {
-  if (!text || !text.trim()) return;
-  try { render(await verifyEnvelopeText(text)); }
-  catch (e) { render({ valid: false, reason: "could not verify: " + e.message, checks: [] }); }
+async function handleText(text, opts) {
+  const fromFile = Boolean(opts && opts.fromFile);
+  const fileName = opts && typeof opts.fileName === "string" ? opts.fileName : "";
+  if (!text || !text.trim()) {
+    if (fromFile) {
+      render({ valid: false, reason: "file is empty", checks: [] }, fileName);
+    } else {
+      clearVerdict();
+    }
+    return;
+  }
+  try { render(await verifyEnvelopeText(text), fileName); }
+  catch (e) { render({ valid: false, reason: "could not verify: " + e.message, checks: [] }, fileName); }
+}
+
+async function handleFile(f) {
+  if (!f) return;
+  const fileName = typeof f.name === "string" ? f.name : "";
+  let text;
+  try {
+    text = await f.text();
+  } catch (e) {
+    render({ valid: false, reason: "could not read file: " + (e && e.message ? e.message : String(e)), checks: [] }, fileName);
+    return;
+  }
+  await handleText(text, { fromFile: true, fileName });
 }
 
 $("file").addEventListener("change", async (e) => {
   const f = e.target.files && e.target.files[0];
-  if (f) handleText(await f.text());
+  if (f) await handleFile(f);
 });
 const drop = $("drop");
 ["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => {
@@ -596,7 +630,7 @@ const drop = $("drop");
 }));
 drop.addEventListener("drop", async (e) => {
   const f = e.dataTransfer.files && e.dataTransfer.files[0];
-  if (f) handleText(await f.text());
+  if (f) await handleFile(f);
 });
 let t = null;
 $("paste").addEventListener("input", (e) => {
@@ -610,7 +644,7 @@ $("paste").addEventListener("input", (e) => {
 // implementation. The browser never uses this handle.
 if (typeof module !== "undefined" && module.exports) {
   module.exports = { verifyEnvelopeText, canonicalize, parsePreservingNumbers, codePointCompare, ed25519VerifyPure,
-                     SMALL_ORDER_ENCODINGS };
+                     SMALL_ORDER_ENCODINGS, clearVerdict, render, handleText, handleFile };
 }
 </script>
 </body>

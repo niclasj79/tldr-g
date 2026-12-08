@@ -7,6 +7,7 @@
 - [The demo film](https://tldr-g.ai/#watch): three questions about a fictional lender's documents, and how you check what each answer was based on.
 - [Learn](https://tldr-g.ai/learn/): requirements, connecting AI tools over MCP, server mode, installing without internet, and checking a receipt yourself.
 - [Open SDK (Apache-2.0)](https://github.com/niclasj79/tldr-g): the format contracts, a conformance kit, and a standalone offline verifier. The engine ships as a free closed binary; the SDK is open.
+- [Release Check (Apache-2.0)](https://tldr-g.ai/release-check/): standalone deterministic graph release gate on embedded Relate by Neo4j (zero LLM in the verdict path, 6 auditable Cypher 25 queries, signed offline-verifiable Ed25519 receipts, zero private dependencies).
 - [Visual demo](https://tldr-g.ai/visual-demo/): an interactive, in-browser look at the architecture. **Its corpus is synthetic and the engine behind it is a small stand-in written for the demo, not the real engine. Every figure in it is a design concept, not a benchmark result, and must not be cited as one.**
 
 ## What it does

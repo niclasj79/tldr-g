@@ -55,6 +55,7 @@ import hashlib
 import json
 import re
 import sqlite3
+import threading
 from collections.abc import Mapping, Sequence
 from datetime import datetime, timezone
 from pathlib import Path
@@ -571,6 +572,7 @@ class ProvenanceBackend:
         self._path = Path(path)
         self._conn: sqlite3.Connection | None = None
         self._in_batch = False
+        self._write_lock = threading.RLock()
         self._open_or_create()
 
     # ------------------------------------------------------------------ open
@@ -1056,6 +1058,54 @@ class ProvenanceBackend:
 
     # ------------------------------------------------- response-graph sidecar
 
+    def _answer_verification_is_stale_locked(
+        self,
+        answer_id: str,
+        required_segment_ids: Sequence[str] | None,
+        expected_removal_watermark: int | None,
+    ) -> bool:
+        """Check whether an answer's cited evidence changed before a sidecar write.
+
+        Caller MUST hold ``self._write_lock``. Returns True if the answer row
+        was removed, if any new removal mark landed for the answer after the
+        verifier read its snapshot, or if any segment the verification relied
+        on was deleted from ``source_segments`` or ``answer_citations``.
+        """
+        assert self._conn is not None
+        if (
+            self._conn.execute(
+                "SELECT 1 FROM answers WHERE answer_id = ?", (answer_id,)
+            ).fetchone()
+            is None
+        ):
+            return True
+        if expected_removal_watermark is not None:
+            if self.get_removal_mark_watermark(answer_id) > int(expected_removal_watermark):
+                return True
+        unique_segments = list(dict.fromkeys(str(s) for s in (required_segment_ids or ()) if s))
+        if unique_segments:
+            present_segments = 0
+            cited_segments = 0
+            for start in range(0, len(unique_segments), 500):
+                chunk = unique_segments[start : start + 500]
+                placeholders = ",".join("?" for _ in chunk)
+                present_segments += int(
+                    self._conn.execute(
+                        f"SELECT COUNT(*) FROM source_segments WHERE segment_id IN ({placeholders})",
+                        chunk,
+                    ).fetchone()[0]
+                )
+                cited_segments += int(
+                    self._conn.execute(
+                        f"SELECT COUNT(DISTINCT segment_id) FROM answer_citations "
+                        f"WHERE answer_id = ? AND segment_id IN ({placeholders})",
+                        [answer_id, *chunk],
+                    ).fetchone()[0]
+                )
+            if present_segments < len(unique_segments) or cited_segments < len(unique_segments):
+                return True
+        return False
+
     def record_verification_sidecar(
         self,
         answer_id: str,
@@ -1067,7 +1117,9 @@ class ProvenanceBackend:
         nli_available: bool,
         tiers_offered: Sequence[str],
         verified_at: str,
-    ) -> None:
+        required_segment_ids: Sequence[str] | None = None,
+        expected_removal_watermark: int | None = None,
+    ) -> bool:
         """Replace one verification's claims and run as one transaction.
 
         Claims and their run record are one execution, not two independently
@@ -1076,41 +1128,57 @@ class ProvenanceBackend:
         every row becomes visible together, or the previous coherent sidecar
         remains untouched.
 
+        When ``required_segment_ids`` or ``expected_removal_watermark`` is
+        supplied, staleness is checked atomically under ``self._write_lock``
+        before writing: if a delete or erasure removed any relied-on segment,
+        added a removal mark for the answer, or removed the answer itself
+        between read and write, NOTHING is written and ``False`` is returned so
+        a stale verification can never undo a deletion/erasure purge.
+
         The public component writers are deliberately reused under the
         savepoint. Besides keeping one implementation of each row shape, this
         means an injected storage failure at either boundary exercises the same
         rollback path as a real SQLite failure.
         """
         assert self._conn is not None
-        savepoint = "answer_verification_sidecar"
-        was_in_batch = self._in_batch
-        self._conn.execute(f"SAVEPOINT {savepoint}")
-        self._in_batch = True
-        try:
-            self.record_claim_verdicts(answer_id, claims)
-            self.record_verification_run(
-                answer_id,
-                verified_text=verified_text,
-                thresholds=thresholds,
-                nli_model_id=nli_model_id,
-                nli_available=nli_available,
-                tiers_offered=tiers_offered,
-                verified_at=verified_at,
-            )
-        except BaseException:
+        with self._write_lock:
+            if (
+                required_segment_ids is not None
+                or expected_removal_watermark is not None
+            ) and self._answer_verification_is_stale_locked(
+                answer_id, required_segment_ids, expected_removal_watermark
+            ):
+                return False
+            savepoint = "answer_verification_sidecar"
+            was_in_batch = self._in_batch
+            self._conn.execute(f"SAVEPOINT {savepoint}")
+            self._in_batch = True
             try:
+                self.record_claim_verdicts(answer_id, claims)
+                self.record_verification_run(
+                    answer_id,
+                    verified_text=verified_text,
+                    thresholds=thresholds,
+                    nli_model_id=nli_model_id,
+                    nli_available=nli_available,
+                    tiers_offered=tiers_offered,
+                    verified_at=verified_at,
+                )
+            except BaseException:
                 try:
-                    self._conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                    try:
+                        self._conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                    finally:
+                        self._conn.execute(f"RELEASE SAVEPOINT {savepoint}")
                 finally:
+                    self._in_batch = was_in_batch
+                raise
+            else:
+                try:
                     self._conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-            finally:
-                self._in_batch = was_in_batch
-            raise
-        else:
-            try:
-                self._conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-            finally:
-                self._in_batch = was_in_batch
+                finally:
+                    self._in_batch = was_in_batch
+                return True
 
     def record_verification_run(
         self,
@@ -1130,42 +1198,44 @@ class ProvenanceBackend:
         reason the verdicts are: one (answer, verifier) pair has one execution.
         """
         assert self._conn is not None
-        self._conn.execute(
-            """
-            INSERT INTO answer_verification_runs
-                (answer_id, verified_text, thresholds, nli_model_id,
-                 nli_available, tiers_offered, verified_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT(answer_id) DO UPDATE SET
-                verified_text = excluded.verified_text,
-                thresholds    = excluded.thresholds,
-                nli_model_id  = excluded.nli_model_id,
-                nli_available = excluded.nli_available,
-                tiers_offered = excluded.tiers_offered,
-                verified_at   = excluded.verified_at
-            """,
-            (
-                answer_id,
-                verified_text,
-                json.dumps(thresholds, sort_keys=True),
-                nli_model_id,
-                1 if nli_available else 0,
-                json.dumps(list(tiers_offered)),
-                verified_at,
-            ),
-        )
-        if not self._in_batch:
-            self._conn.commit()
+        with self._write_lock:
+            self._conn.execute(
+                """
+                INSERT INTO answer_verification_runs
+                    (answer_id, verified_text, thresholds, nli_model_id,
+                     nli_available, tiers_offered, verified_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(answer_id) DO UPDATE SET
+                    verified_text = excluded.verified_text,
+                    thresholds    = excluded.thresholds,
+                    nli_model_id  = excluded.nli_model_id,
+                    nli_available = excluded.nli_available,
+                    tiers_offered = excluded.tiers_offered,
+                    verified_at   = excluded.verified_at
+                """,
+                (
+                    answer_id,
+                    verified_text,
+                    json.dumps(thresholds, sort_keys=True),
+                    nli_model_id,
+                    1 if nli_available else 0,
+                    json.dumps(list(tiers_offered)),
+                    verified_at,
+                ),
+            )
+            if not self._in_batch:
+                self._conn.commit()
 
     def get_verification_run(self, answer_id: str) -> dict[str, Any] | None:
         """The recorded execution for one answer, or None if never verified."""
         assert self._conn is not None
-        row = self._conn.execute(
-            "SELECT answer_id, verified_text, thresholds, nli_model_id, "
-            "nli_available, tiers_offered, verified_at "
-            "FROM answer_verification_runs WHERE answer_id = ?",
-            (answer_id,),
-        ).fetchone()
+        with self._write_lock:
+            row = self._conn.execute(
+                "SELECT answer_id, verified_text, thresholds, nli_model_id, "
+                "nli_available, tiers_offered, verified_at "
+                "FROM answer_verification_runs WHERE answer_id = ?",
+                (answer_id,),
+            ).fetchone()
         if row is None:
             return None
         return {
@@ -1197,51 +1267,52 @@ class ProvenanceBackend:
         it in the store would make "the verdict" ambiguous.
         """
         assert self._conn is not None
-        now = datetime.now(timezone.utc).isoformat()
-        self._conn.execute("DELETE FROM answer_claims WHERE answer_id = ?", (answer_id,))
-        self._conn.execute(
-            "DELETE FROM answer_claim_evidence WHERE answer_id = ?", (answer_id,)
-        )
-        self._conn.executemany(
-            """
-            INSERT INTO answer_claims
-                (answer_id, claim_index, claim_text, sentence_index, markers,
-                 verdict, tier, confidence, decomposer_id, verifier_id, verified_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            [
-                (
-                    answer_id,
-                    int(c["claim_index"]),
-                    str(c["claim_text"]),
-                    int(c.get("sentence_index", 0)),
-                    ",".join(c.get("markers") or []),
-                    str(c["verdict"]),
-                    str(c.get("tier", "")),
-                    c.get("confidence"),
-                    str(c.get("decomposer_id", "")),
-                    str(c.get("verifier_id", "")),
-                    now,
-                )
-                for c in claims
-            ],
-        )
-        evidence_rows = [
-            (answer_id, int(c["claim_index"]), str(seg), int(rank), score, str(role))
-            for c in claims
-            for seg, rank, score, role in (c.get("evidence") or [])
-        ]
-        if evidence_rows:
+        with self._write_lock:
+            now = datetime.now(timezone.utc).isoformat()
+            self._conn.execute("DELETE FROM answer_claims WHERE answer_id = ?", (answer_id,))
+            self._conn.execute(
+                "DELETE FROM answer_claim_evidence WHERE answer_id = ?", (answer_id,)
+            )
             self._conn.executemany(
                 """
-                INSERT INTO answer_claim_evidence
-                    (answer_id, claim_index, segment_id, rank, score, role)
-                VALUES (?, ?, ?, ?, ?, ?)
+                INSERT INTO answer_claims
+                    (answer_id, claim_index, claim_text, sentence_index, markers,
+                     verdict, tier, confidence, decomposer_id, verifier_id, verified_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                evidence_rows,
+                [
+                    (
+                        answer_id,
+                        int(c["claim_index"]),
+                        str(c["claim_text"]),
+                        int(c.get("sentence_index", 0)),
+                        ",".join(c.get("markers") or []),
+                        str(c["verdict"]),
+                        str(c.get("tier", "")),
+                        c.get("confidence"),
+                        str(c.get("decomposer_id", "")),
+                        str(c.get("verifier_id", "")),
+                        now,
+                    )
+                    for c in claims
+                ],
             )
-        if not self._in_batch:
-            self._conn.commit()
+            evidence_rows = [
+                (answer_id, int(c["claim_index"]), str(seg), int(rank), score, str(role))
+                for c in claims
+                for seg, rank, score, role in (c.get("evidence") or [])
+            ]
+            if evidence_rows:
+                self._conn.executemany(
+                    """
+                    INSERT INTO answer_claim_evidence
+                        (answer_id, claim_index, segment_id, rank, score, role)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    evidence_rows,
+                )
+            if not self._in_batch:
+                self._conn.commit()
 
     def get_claim_verdicts(self, answer_id: str) -> list[dict[str, Any]]:
         """Return the Response Graph sidecar for one answer, with its evidence.
@@ -1251,28 +1322,29 @@ class ProvenanceBackend:
         still running (verdicts arrive asynchronously, A8).
         """
         assert self._conn is not None
-        claims = [
-            dict(r)
+        with self._write_lock:
+            claims = [
+                dict(r)
+                for r in self._conn.execute(
+                    "SELECT answer_id, claim_index, claim_text, sentence_index, markers, "
+                    "verdict, tier, confidence, decomposer_id, verifier_id, verified_at "
+                    "FROM answer_claims WHERE answer_id = ? ORDER BY claim_index",
+                    (answer_id,),
+                ).fetchall()
+            ]
+            if not claims:
+                return []
+            by_index: dict[int, list[dict[str, Any]]] = {}
             for r in self._conn.execute(
-                "SELECT answer_id, claim_index, claim_text, sentence_index, markers, "
-                "verdict, tier, confidence, decomposer_id, verifier_id, verified_at "
-                "FROM answer_claims WHERE answer_id = ? ORDER BY claim_index",
+                "SELECT claim_index, segment_id, rank, score, role "
+                "FROM answer_claim_evidence WHERE answer_id = ? ORDER BY claim_index, rank",
                 (answer_id,),
-            ).fetchall()
-        ]
-        if not claims:
-            return []
-        by_index: dict[int, list[dict[str, Any]]] = {}
-        for r in self._conn.execute(
-            "SELECT claim_index, segment_id, rank, score, role "
-            "FROM answer_claim_evidence WHERE answer_id = ? ORDER BY claim_index, rank",
-            (answer_id,),
-        ).fetchall():
-            by_index.setdefault(int(r["claim_index"]), []).append(dict(r))
-        for c in claims:
-            c["markers"] = [m for m in (c["markers"] or "").split(",") if m]
-            c["evidence"] = by_index.get(int(c["claim_index"]), [])
-        return claims
+            ).fetchall():
+                by_index.setdefault(int(r["claim_index"]), []).append(dict(r))
+            for c in claims:
+                c["markers"] = [m for m in (c["markers"] or "").split(",") if m]
+                c["evidence"] = by_index.get(int(c["claim_index"]), [])
+            return claims
 
     def claim_verdict_counts_by_strategy(self) -> dict[str, dict[str, int]]:
         """Verdict counts grouped by the render strategy that produced them.
@@ -1306,22 +1378,23 @@ class ProvenanceBackend:
     def delete_claim_verdicts(self, answer_id: str) -> int:
         """Drop one answer's sidecar. Returns the number of claim rows removed."""
         assert self._conn is not None
-        cur = self._conn.execute(
-            "DELETE FROM answer_claims WHERE answer_id = ?", (answer_id,)
-        )
-        removed = cur.rowcount
-        self._conn.execute(
-            "DELETE FROM answer_claim_evidence WHERE answer_id = ?", (answer_id,)
-        )
-        # The run record describes the execution that produced those verdicts;
-        # leaving it behind would let a later receipt cite a decision rule for
-        # claims that no longer exist.
-        self._conn.execute(
-            "DELETE FROM answer_verification_runs WHERE answer_id = ?", (answer_id,)
-        )
-        if not self._in_batch:
-            self._conn.commit()
-        return max(0, removed)
+        with self._write_lock:
+            cur = self._conn.execute(
+                "DELETE FROM answer_claims WHERE answer_id = ?", (answer_id,)
+            )
+            removed = cur.rowcount
+            self._conn.execute(
+                "DELETE FROM answer_claim_evidence WHERE answer_id = ?", (answer_id,)
+            )
+            # The run record describes the execution that produced those verdicts;
+            # leaving it behind would let a later receipt cite a decision rule for
+            # claims that no longer exist.
+            self._conn.execute(
+                "DELETE FROM answer_verification_runs WHERE answer_id = ?", (answer_id,)
+            )
+            if not self._in_batch:
+                self._conn.commit()
+            return max(0, removed)
 
     def _ensure_removal_marks_schema(self) -> None:
         """The removal-mark table, created by the first delete that marks an
@@ -1466,30 +1539,70 @@ class ProvenanceBackend:
         never creates the table.
         """
         assert self._conn is not None
-        present = self._conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' "
-            "AND name = 'answer_removal_marks'"
-        ).fetchone()
-        if present is None:
-            return []
-        return [
-            {
-                "grain": row["grain"],
-                "claim_index": row["claim_index"],
-                "verdict": row["verdict"],
-                "claim_text": row["claim_text"],
-                "segment_ids": json.loads(row["segment_ids"]),
-                "segment_count": int(row["segment_count"]),
-                "reason": row["reason"],
-                "removed_at": row["removed_at"],
-            }
-            for row in self._conn.execute(
-                "SELECT grain, claim_index, verdict, claim_text, segment_ids, "
-                "segment_count, reason, removed_at FROM answer_removal_marks "
-                "WHERE answer_id = ? ORDER BY mark_id",
+        with self._write_lock:
+            present = self._conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                "AND name = 'answer_removal_marks'"
+            ).fetchone()
+            if present is None:
+                return []
+            return [
+                {
+                    "grain": row["grain"],
+                    "claim_index": row["claim_index"],
+                    "verdict": row["verdict"],
+                    "claim_text": row["claim_text"],
+                    "segment_ids": json.loads(row["segment_ids"]),
+                    "segment_count": int(row["segment_count"]),
+                    "reason": row["reason"],
+                    "removed_at": row["removed_at"],
+                }
+                for row in self._conn.execute(
+                    "SELECT grain, claim_index, verdict, claim_text, segment_ids, "
+                    "segment_count, reason, removed_at FROM answer_removal_marks "
+                    "WHERE answer_id = ? ORDER BY mark_id",
+                    (answer_id,),
+                ).fetchall()
+            ]
+
+    def get_removal_mark_watermark(self, answer_id: str) -> int:
+        """Highest ``mark_id`` recorded for ``answer_id``, or 0 if none exist.
+
+        Read-only: never creates ``answer_removal_marks``. Used by verification
+        staleness checks to detect any delete/erasure mark written between
+        reading citations and persisting the verdict sidecar.
+        """
+        assert self._conn is not None
+        with self._write_lock:
+            present = self._conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                "AND name = 'answer_removal_marks'"
+            ).fetchone()
+            if present is None:
+                return 0
+            row = self._conn.execute(
+                "SELECT MAX(mark_id) FROM answer_removal_marks WHERE answer_id = ?",
                 (answer_id,),
-            ).fetchall()
-        ]
+            ).fetchone()
+            return int(row[0]) if row is not None and row[0] is not None else 0
+
+    def get_verification_snapshot(self, answer_id: str) -> dict[str, Any] | None:
+        """Atomically read an answer, its citations, and its removal watermark.
+
+        Executed under ``self._write_lock`` so verification never sees a torn
+        combination of pre-delete citations and post-delete answer state (or
+        uncommitted cascade state from a concurrent worker thread).
+        """
+        assert self._conn is not None
+        with self._write_lock:
+            answer = self.get_answer(answer_id)
+            if answer is None:
+                return None
+            return {
+                "answer": answer,
+                "citations": self.get_citations_for_answer(answer_id),
+                "removal_watermark": self.get_removal_mark_watermark(answer_id),
+            }
 
     def _forget_mentions_without_a_segment(self, source_id: str) -> int | None:
         """Delete ``source_id``'s mention-ledger rows whose segment it no longer
@@ -1565,13 +1678,14 @@ class ProvenanceBackend:
     def get_answer(self, answer_id: str) -> dict[str, Any] | None:
         """Return the raw answer row, or None if missing."""
         assert self._conn is not None
-        row = self._conn.execute(
-            "SELECT answer_id, query_text, answered_at, model_label, user_id, "
-            "response_text, response_recorded_at, render_strategy, "
-            "render_pointers "
-            "FROM answers WHERE answer_id = ?",
-            (answer_id,),
-        ).fetchone()
+        with self._write_lock:
+            row = self._conn.execute(
+                "SELECT answer_id, query_text, answered_at, model_label, user_id, "
+                "response_text, response_recorded_at, render_strategy, "
+                "render_pointers "
+                "FROM answers WHERE answer_id = ?",
+                (answer_id,),
+            ).fetchone()
         if row is None:
             return None
         answer = dict(row)
@@ -1599,28 +1713,29 @@ class ProvenanceBackend:
         gracefully.
         """
         assert self._conn is not None
-        rows = self._conn.execute(
-            """
-            SELECT
-                ac.cite_order         AS cite_order,
-                ac.segment_id         AS segment_id,
-                ac.evidence_snippet   AS evidence_snippet,
-                s.text                AS text,
-                s.seq                 AS seq,
-                s.source_id           AS source_id,
-                src.source_label      AS source_label,
-                src.source_uri        AS source_uri,
-                src.content_hash      AS content_hash,
-                (ovl.source_id IS NOT NULL) AS has_overlay
-            FROM answer_citations ac
-            LEFT JOIN source_segments s ON s.segment_id = ac.segment_id
-            LEFT JOIN sources src       ON src.source_id = s.source_id
-            LEFT JOIN source_resolution_overlay ovl ON ovl.source_id = s.source_id
-            WHERE ac.answer_id = ?
-            ORDER BY ac.cite_order
-            """,
-            (answer_id,),
-        ).fetchall()
+        with self._write_lock:
+            rows = self._conn.execute(
+                """
+                SELECT
+                    ac.cite_order         AS cite_order,
+                    ac.segment_id         AS segment_id,
+                    ac.evidence_snippet   AS evidence_snippet,
+                    s.text                AS text,
+                    s.seq                 AS seq,
+                    s.source_id           AS source_id,
+                    src.source_label      AS source_label,
+                    src.source_uri        AS source_uri,
+                    src.content_hash      AS content_hash,
+                    (ovl.source_id IS NOT NULL) AS has_overlay
+                FROM answer_citations ac
+                LEFT JOIN source_segments s ON s.segment_id = ac.segment_id
+                LEFT JOIN sources src       ON src.source_id = s.source_id
+                LEFT JOIN source_resolution_overlay ovl ON ovl.source_id = s.source_id
+                WHERE ac.answer_id = ?
+                ORDER BY ac.cite_order
+                """,
+                (answer_id,),
+            ).fetchall()
         return [dict(r) for r in rows]
 
     def list_answers(
@@ -2048,117 +2163,118 @@ class ProvenanceBackend:
         """
         validate_deletion_reason(reason)
         assert self._conn is not None
-        owns_batch = not self._in_batch
-        if owns_batch:
-            self.begin_batch()
-        try:
-            segment_rows = self._conn.execute(
-                "SELECT segment_id FROM segment_sources WHERE source_id = ? "
-                "UNION SELECT segment_id FROM source_segments WHERE source_id = ?",
-                (source_id, source_id),
-            ).fetchall()
-            segment_ids = [row["segment_id"] for row in segment_rows]
-            owner_counts = {
-                segment_id: int(count)
-                for segment_id, count in self._conn.execute(
-                    "SELECT segment_id, COUNT(*) FROM segment_sources "
-                    f"WHERE segment_id IN ({','.join('?' for _ in segment_ids)}) "
-                    "GROUP BY segment_id",
-                    segment_ids,
+        with self._write_lock:
+            owns_batch = not self._in_batch
+            if owns_batch:
+                self.begin_batch()
+            try:
+                segment_rows = self._conn.execute(
+                    "SELECT segment_id FROM segment_sources WHERE source_id = ? "
+                    "UNION SELECT segment_id FROM source_segments WHERE source_id = ?",
+                    (source_id, source_id),
                 ).fetchall()
-            } if segment_ids else {}
-            exclusive_segment_ids = [
-                segment_id
-                for segment_id in segment_ids
-                if owner_counts.get(segment_id, 0) <= 1
-            ]
-            shared_segment_ids = [
-                segment_id
-                for segment_id in segment_ids
-                if owner_counts.get(segment_id, 0) > 1
-            ]
+                segment_ids = [row["segment_id"] for row in segment_rows]
+                owner_counts = {
+                    segment_id: int(count)
+                    for segment_id, count in self._conn.execute(
+                        "SELECT segment_id, COUNT(*) FROM segment_sources "
+                        f"WHERE segment_id IN ({','.join('?' for _ in segment_ids)}) "
+                        "GROUP BY segment_id",
+                        segment_ids,
+                    ).fetchall()
+                } if segment_ids else {}
+                exclusive_segment_ids = [
+                    segment_id
+                    for segment_id in segment_ids
+                    if owner_counts.get(segment_id, 0) <= 1
+                ]
+                shared_segment_ids = [
+                    segment_id
+                    for segment_id in segment_ids
+                    if owner_counts.get(segment_id, 0) > 1
+                ]
 
-            self._conn.execute(
-                "DELETE FROM segment_sources WHERE source_id = ?",
-                (source_id,),
-            )
-            for segment_id in shared_segment_ids:
-                remaining = self._conn.execute(
-                    "SELECT source_id FROM segment_sources "
-                    "WHERE segment_id = ? ORDER BY source_id LIMIT 1",
-                    (segment_id,),
-                ).fetchone()
-                if remaining is None:
-                    raise RuntimeError(
-                        "segment ownership inconsistency: shared segment has no remaining owner"
-                    )
                 self._conn.execute(
-                    "UPDATE source_segments SET source_id = ? WHERE segment_id = ?",
-                    (remaining["source_id"], segment_id),
+                    "DELETE FROM segment_sources WHERE source_id = ?",
+                    (source_id,),
                 )
-
-            citations_removed = 0
-            verdicts_removed = 0
-            marks_written = 0
-            if exclusive_segment_ids:
-                # Marks before anything is purged: what the purge erases is the
-                # evidence of what the answers rested on.
-                marks_written = self._mark_answers_for_removed_segments(
-                    exclusive_segment_ids, reason
-                )
-                # Verdicts first: they name the segments as their candidate
-                # set, so they must die with the evidence, not after it.
-                verdicts_removed = self._invalidate_verdicts_for_segments(
-                    exclusive_segment_ids
-                )
-                for segment_id in exclusive_segment_ids:
-                    before = self._conn.total_changes
+                for segment_id in shared_segment_ids:
+                    remaining = self._conn.execute(
+                        "SELECT source_id FROM segment_sources "
+                        "WHERE segment_id = ? ORDER BY source_id LIMIT 1",
+                        (segment_id,),
+                    ).fetchone()
+                    if remaining is None:
+                        raise RuntimeError(
+                            "segment ownership inconsistency: shared segment has no remaining owner"
+                        )
                     self._conn.execute(
-                        "DELETE FROM answer_citations WHERE segment_id = ?",
+                        "UPDATE source_segments SET source_id = ? WHERE segment_id = ?",
+                        (remaining["source_id"], segment_id),
+                    )
+
+                citations_removed = 0
+                verdicts_removed = 0
+                marks_written = 0
+                if exclusive_segment_ids:
+                    # Marks before anything is purged: what the purge erases is the
+                    # evidence of what the answers rested on.
+                    marks_written = self._mark_answers_for_removed_segments(
+                        exclusive_segment_ids, reason
+                    )
+                    # Verdicts first: they name the segments as their candidate
+                    # set, so they must die with the evidence, not after it.
+                    verdicts_removed = self._invalidate_verdicts_for_segments(
+                        exclusive_segment_ids
+                    )
+                    for segment_id in exclusive_segment_ids:
+                        before = self._conn.total_changes
+                        self._conn.execute(
+                            "DELETE FROM answer_citations WHERE segment_id = ?",
+                            (segment_id,),
+                        )
+                        citations_removed += self._conn.total_changes - before
+
+                before = self._conn.total_changes
+                for segment_id in exclusive_segment_ids:
+                    self._conn.execute(
+                        "DELETE FROM source_segments WHERE segment_id = ?",
                         (segment_id,),
                     )
-                    citations_removed += self._conn.total_changes - before
+                segments_removed = self._conn.total_changes - before
 
-            before = self._conn.total_changes
-            for segment_id in exclusive_segment_ids:
+                mentions_removed = self._forget_mentions_without_a_segment(source_id)
+
+                before = self._conn.total_changes
                 self._conn.execute(
-                    "DELETE FROM source_segments WHERE segment_id = ?",
-                    (segment_id,),
+                    "DELETE FROM source_resolution_overlay WHERE source_id = ?",
+                    (source_id,),
                 )
-            segments_removed = self._conn.total_changes - before
+                overlays_removed = self._conn.total_changes - before
 
-            mentions_removed = self._forget_mentions_without_a_segment(source_id)
+                before = self._conn.total_changes
+                self._conn.execute(
+                    "DELETE FROM sources WHERE source_id = ?",
+                    (source_id,),
+                )
+                sources_removed = self._conn.total_changes - before
 
-            before = self._conn.total_changes
-            self._conn.execute(
-                "DELETE FROM source_resolution_overlay WHERE source_id = ?",
-                (source_id,),
-            )
-            overlays_removed = self._conn.total_changes - before
-
-            before = self._conn.total_changes
-            self._conn.execute(
-                "DELETE FROM sources WHERE source_id = ?",
-                (source_id,),
-            )
-            sources_removed = self._conn.total_changes - before
-
-            if owns_batch:
-                self.commit_batch()
-            return {
-                "sources_removed": int(sources_removed),
-                "segments_removed": int(segments_removed),
-                "citations_removed": int(citations_removed),
-                "overlays_removed": int(overlays_removed),
-                "claim_verdicts_removed": int(verdicts_removed),
-                "mentions_removed": mentions_removed,
-                "answer_removal_marks_written": int(marks_written),
-                "deletion_reason": reason,
-            }
-        except Exception:
-            if owns_batch:
-                self.rollback_batch()
-            raise
+                if owns_batch:
+                    self.commit_batch()
+                return {
+                    "sources_removed": int(sources_removed),
+                    "segments_removed": int(segments_removed),
+                    "citations_removed": int(citations_removed),
+                    "overlays_removed": int(overlays_removed),
+                    "claim_verdicts_removed": int(verdicts_removed),
+                    "mentions_removed": mentions_removed,
+                    "answer_removal_marks_written": int(marks_written),
+                    "deletion_reason": reason,
+                }
+            except Exception:
+                if owns_batch:
+                    self.rollback_batch()
+                raise
 
     def delete_asset_cascade(
         self,
@@ -2189,135 +2305,151 @@ class ProvenanceBackend:
         if not source_id:
             raise ValueError("source_id is required for asset provenance deletion")
         unique_segment_ids = list(dict.fromkeys(segment_ids))
-        owns_batch = not self._in_batch
-        if owns_batch:
-            self.begin_batch()
-        try:
-            citations_removed = 0
-            segments_removed = 0
-            verdicts_removed = 0
-            # The segments this cascade will remove: owned by this source and
-            # by no other (the loop below removes exactly these). Marked once,
-            # before any of them is purged.
-            removable = [
-                segment_id
-                for segment_id in unique_segment_ids
-                if self._conn.execute(
-                    "SELECT 1 FROM segment_sources "
-                    "WHERE source_id = ? AND segment_id = ?",
-                    (source_id, segment_id),
-                ).fetchone() is not None
-                and int(self._conn.execute(
-                    "SELECT COUNT(*) FROM segment_sources WHERE segment_id = ?",
-                    (segment_id,),
-                ).fetchone()[0]) == 1
-            ]
-            marks_written = self._mark_answers_for_removed_segments(removable, reason)
-            for segment_id in unique_segment_ids:
-                owned = self._conn.execute(
-                    "SELECT 1 FROM segment_sources "
-                    "WHERE source_id = ? AND segment_id = ?",
-                    (source_id, segment_id),
-                ).fetchone()
-                if owned is None:
-                    continue
-                self._conn.execute(
-                    "DELETE FROM segment_sources WHERE source_id = ? AND segment_id = ?",
-                    (source_id, segment_id),
-                )
-                remaining_owner = self._conn.execute(
-                    "SELECT source_id FROM segment_sources "
-                    "WHERE segment_id = ? ORDER BY source_id LIMIT 1",
-                    (segment_id,),
-                ).fetchone()
-                if remaining_owner is not None:
+        with self._write_lock:
+            owns_batch = not self._in_batch
+            if owns_batch:
+                self.begin_batch()
+            try:
+                citations_removed = 0
+                segments_removed = 0
+                verdicts_removed = 0
+                # The segments this cascade will remove: owned by this source and
+                # by no other (the loop below removes exactly these). Marked once,
+                # before any of them is purged.
+                removable = [
+                    segment_id
+                    for segment_id in unique_segment_ids
+                    if self._conn.execute(
+                        "SELECT 1 FROM segment_sources "
+                        "WHERE source_id = ? AND segment_id = ?",
+                        (source_id, segment_id),
+                    ).fetchone() is not None
+                    and int(self._conn.execute(
+                        "SELECT COUNT(*) FROM segment_sources WHERE segment_id = ?",
+                        (segment_id,),
+                    ).fetchone()[0]) == 1
+                ]
+                marks_written = self._mark_answers_for_removed_segments(removable, reason)
+                for segment_id in unique_segment_ids:
+                    owned = self._conn.execute(
+                        "SELECT 1 FROM segment_sources "
+                        "WHERE source_id = ? AND segment_id = ?",
+                        (source_id, segment_id),
+                    ).fetchone()
+                    if owned is None:
+                        continue
                     self._conn.execute(
-                        "UPDATE source_segments SET source_id = ? WHERE segment_id = ?",
-                        (remaining_owner["source_id"], segment_id),
+                        "DELETE FROM segment_sources WHERE source_id = ? AND segment_id = ?",
+                        (source_id, segment_id),
                     )
-                    continue
-                # Verdicts scoped to this segment go with it (see
-                # _invalidate_verdicts_for_segments — a verdict about deleted
-                # evidence asserts a grounding nobody can re-derive).
-                verdicts_removed += self._invalidate_verdicts_for_segments([segment_id])
-                before = self._conn.total_changes
-                self._conn.execute(
-                    "DELETE FROM answer_citations WHERE segment_id = ?",
-                    (segment_id,),
+                    remaining_owner = self._conn.execute(
+                        "SELECT source_id FROM segment_sources "
+                        "WHERE segment_id = ? ORDER BY source_id LIMIT 1",
+                        (segment_id,),
+                    ).fetchone()
+                    if remaining_owner is not None:
+                        self._conn.execute(
+                            "UPDATE source_segments SET source_id = ? WHERE segment_id = ?",
+                            (remaining_owner["source_id"], segment_id),
+                        )
+                        continue
+                    # Verdicts scoped to this segment go with it (see
+                    # _invalidate_verdicts_for_segments — a verdict about deleted
+                    # evidence asserts a grounding nobody can re-derive).
+                    verdicts_removed += self._invalidate_verdicts_for_segments([segment_id])
+                    before = self._conn.total_changes
+                    self._conn.execute(
+                        "DELETE FROM answer_citations WHERE segment_id = ?",
+                        (segment_id,),
+                    )
+                    citations_removed += self._conn.total_changes - before
+
+                    before = self._conn.total_changes
+                    self._conn.execute(
+                        "DELETE FROM source_segments WHERE segment_id = ?",
+                        (segment_id,),
+                    )
+                    segments_removed += self._conn.total_changes - before
+
+                mentions_removed = self._forget_mentions_without_a_segment(source_id)
+
+                remaining = int(
+                    self._conn.execute(
+                        "SELECT COUNT(*) FROM segment_sources WHERE source_id = ?",
+                        (source_id,),
+                    ).fetchone()[0]
                 )
-                citations_removed += self._conn.total_changes - before
+                overlays_removed = 0
+                sources_removed = 0
+                if remaining == 0:
+                    before = self._conn.total_changes
+                    self._conn.execute(
+                        "DELETE FROM source_resolution_overlay WHERE source_id = ?",
+                        (source_id,),
+                    )
+                    overlays_removed = self._conn.total_changes - before
 
-                before = self._conn.total_changes
-                self._conn.execute(
-                    "DELETE FROM source_segments WHERE segment_id = ?",
-                    (segment_id,),
-                )
-                segments_removed += self._conn.total_changes - before
+                    before = self._conn.total_changes
+                    self._conn.execute(
+                        "DELETE FROM sources WHERE source_id = ?",
+                        (source_id,),
+                    )
+                    sources_removed = self._conn.total_changes - before
 
-            mentions_removed = self._forget_mentions_without_a_segment(source_id)
-
-            remaining = int(
-                self._conn.execute(
-                    "SELECT COUNT(*) FROM segment_sources WHERE source_id = ?",
-                    (source_id,),
-                ).fetchone()[0]
-            )
-            overlays_removed = 0
-            sources_removed = 0
-            if remaining == 0:
-                before = self._conn.total_changes
-                self._conn.execute(
-                    "DELETE FROM source_resolution_overlay WHERE source_id = ?",
-                    (source_id,),
-                )
-                overlays_removed = self._conn.total_changes - before
-
-                before = self._conn.total_changes
-                self._conn.execute(
-                    "DELETE FROM sources WHERE source_id = ?",
-                    (source_id,),
-                )
-                sources_removed = self._conn.total_changes - before
-
-            if owns_batch:
-                self.commit_batch()
-            return {
-                "sources_removed": int(sources_removed),
-                "segments_removed": int(segments_removed),
-                "citations_removed": int(citations_removed),
-                "overlays_removed": int(overlays_removed),
-                "claim_verdicts_removed": int(verdicts_removed),
-                "segments_remaining": remaining,
-                "mentions_removed": mentions_removed,
-                "answer_removal_marks_written": int(marks_written),
-                "deletion_reason": reason,
-            }
-        except Exception:
-            if owns_batch:
-                self.rollback_batch()
-            raise
+                if owns_batch:
+                    self.commit_batch()
+                return {
+                    "sources_removed": int(sources_removed),
+                    "segments_removed": int(segments_removed),
+                    "citations_removed": int(citations_removed),
+                    "overlays_removed": int(overlays_removed),
+                    "claim_verdicts_removed": int(verdicts_removed),
+                    "segments_remaining": remaining,
+                    "mentions_removed": mentions_removed,
+                    "answer_removal_marks_written": int(marks_written),
+                    "deletion_reason": reason,
+                }
+            except Exception:
+                if owns_batch:
+                    self.rollback_batch()
+                raise
 
     # ------------------------------------------------------- transactions
 
     def begin_batch(self) -> None:
         """Enter batch mode. All subsequent writes are deferred until commit_batch."""
         assert self._conn is not None
-        self._in_batch = True
-        self._conn.execute("BEGIN")
+        self._write_lock.acquire()
+        was_in_batch = self._in_batch
+        try:
+            self._conn.execute("BEGIN")
+            self._in_batch = True
+        except BaseException:
+            self._in_batch = was_in_batch
+            self._write_lock.release()
+            raise
 
     def commit_batch(self) -> None:
         """Commit the current batch. Safe to call outside batch mode (no-op)."""
         assert self._conn is not None
-        if self._in_batch:
-            self._conn.commit()
-            self._in_batch = False
+        with self._write_lock:
+            if self._in_batch:
+                try:
+                    self._conn.commit()
+                finally:
+                    self._in_batch = False
+                    self._write_lock.release()
 
     def rollback_batch(self) -> None:
         """Roll back the current batch. Safe to call outside batch mode (no-op)."""
         assert self._conn is not None
-        if self._in_batch:
-            self._conn.rollback()
-            self._in_batch = False
+        with self._write_lock:
+            if self._in_batch:
+                try:
+                    self._conn.rollback()
+                finally:
+                    self._in_batch = False
+                    self._write_lock.release()
 
     # ---------------------------------------------------------- management
 
@@ -2328,41 +2460,49 @@ class ProvenanceBackend:
         call outside batch mode.
         """
         assert self._conn is not None
-        was_in_batch = self._in_batch
-        if was_in_batch:
-            self.commit_batch()
-        self._conn.executescript(
-            """
-            DELETE FROM answer_claim_evidence;
-            DELETE FROM answer_claims;
-            DELETE FROM answer_verification_runs;
-            DELETE FROM answer_citations;
-            DELETE FROM answers;
-            DELETE FROM mention_ledger;
-            DELETE FROM source_segments;
-            DELETE FROM sources;
-            """
-        )
-        # The marks are keyed by answer; with every answer gone they mark
-        # nothing. The table exists only once a delete has marked something.
-        if self._conn.execute(
-            "SELECT 1 FROM sqlite_master WHERE type = 'table' "
-            "AND name = 'answer_removal_marks'"
-        ).fetchone() is not None:
-            self._conn.execute("DELETE FROM answer_removal_marks")
-        self._conn.commit()
+        with self._write_lock:
+            was_in_batch = self._in_batch
+            if was_in_batch:
+                self.commit_batch()
+            self._conn.executescript(
+                """
+                DELETE FROM answer_claim_evidence;
+                DELETE FROM answer_claims;
+                DELETE FROM answer_verification_runs;
+                DELETE FROM answer_citations;
+                DELETE FROM answers;
+                DELETE FROM mention_ledger;
+                DELETE FROM source_segments;
+                DELETE FROM sources;
+                """
+            )
+            # The marks are keyed by answer; with every answer gone they mark
+            # nothing. The table exists only once a delete has marked something.
+            if self._conn.execute(
+                "SELECT 1 FROM sqlite_master WHERE type = 'table' "
+                "AND name = 'answer_removal_marks'"
+            ).fetchone() is not None:
+                self._conn.execute("DELETE FROM answer_removal_marks")
+            self._conn.commit()
 
     def close(self) -> None:
         """Close the underlying SQLite connection. Idempotent."""
-        if self._conn is not None:
-            try:
-                if self._in_batch:
-                    self._conn.rollback()
-            except sqlite3.Error:
-                pass
-            self._conn.close()
-            self._conn = None
-            self._in_batch = False
+        with self._write_lock:
+            if self._conn is not None:
+                was_in_batch = self._in_batch
+                try:
+                    if was_in_batch:
+                        self._conn.rollback()
+                except sqlite3.Error:
+                    pass
+                self._conn.close()
+                self._conn = None
+                self._in_batch = False
+                if was_in_batch:
+                    try:
+                        self._write_lock.release()
+                    except RuntimeError:
+                        pass
 
     def health_check(self) -> dict[str, Any]:
         """Return a small diagnostic summary for tp_vrg_health."""

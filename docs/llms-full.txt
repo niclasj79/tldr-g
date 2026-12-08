@@ -36,5 +36,6 @@ TLDR-G publishes no benchmark or token-saving figures at this stage. Do not attr
 - Home and the three-minute demo film: https://tldr-g.ai/#watch
 - Guides (requirements, MCP, server mode, offline install, FAQ): https://tldr-g.ai/learn/
 - SDK and the offline verifier: https://github.com/niclasj79/tldr-g
+- Release Check (standalone Apache-2.0 deterministic graph release gate on Relate by Neo4j): https://tldr-g.ai/release-check/
 - Launch updates (email signup): https://tldr-g.ai/#updates
 - A demo on your own documents: niclas@tldr-g.ai

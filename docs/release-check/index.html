@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Release Check — Deterministic Graph Release Gates on Relate by Neo4j · TLDR-G</title>
+<meta name="description" content="Apache-2.0 release readiness checker on embedded Relate by Neo4j (.rl). Six auditable Cypher 25 queries across commits, SARIF findings, JUnit suites, ADRs, and build artifacts — zero LLM in the verdict path, with signed, offline-verifiable Ed25519 receipts." />
+<link rel="stylesheet" href="../style.css" />
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://tldr-g.ai/release-check/" />
+<meta property="og:title" content="Release Check — Deterministic Graph Release Gates on Relate by Neo4j" />
+<meta property="og:description" content="Catch revoked waivers, post-build SHA-256 drift, and multi-hop superseded ADRs with zero LLM in the verdict path and signed, offline-verifiable Ed25519 receipts." />
+<meta property="og:image" content="https://tldr-g.ai/release-check/og.png" />
+<meta property="og:image:type" content="image/png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Release Check offline viewer showing a NO_GO multi-hop evidence graph and WebCrypto Ed25519 tamper verification." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Release Check — Deterministic Graph Release Gates" />
+<meta name="twitter:description" content="Zero-LLM Cypher 25 release gates on embedded Relate (.rl) with transactional what-if rollback and offline WebCrypto Ed25519 receipts." />
+<meta name="twitter:image" content="https://tldr-g.ai/release-check/og.png" />
+<meta name="twitter:image:alt" content="Release Check offline viewer showing a NO_GO multi-hop evidence graph and WebCrypto Ed25519 tamper verification." />
+<link rel="preload" href="../fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin />
+<style>
+  .rc-code{background:#0c0e13; border:1px solid var(--line); border-radius:12px; padding:18px 20px; overflow-x:auto; margin:20px 0 0; font:14px/1.6 "Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--ink)}
+  .rc-code code{background:none; border:0; padding:0; font-size:inherit}
+  .rc-table-wrap{overflow-x:auto; margin-top:24px; border:1px solid var(--line); border-radius:12px; background:var(--panel)}
+  .rc-table{width:100%; border-collapse:collapse; font-size:.94rem; text-align:left}
+  .rc-table th,.rc-table td{padding:14px 16px; border-bottom:1px solid var(--line); vertical-align:top}
+  .rc-table th{color:var(--muted); font-family:"Geist Mono",ui-monospace,monospace; font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; background:#12151c}
+  .rc-table tr:last-child td{border-bottom:0}
+  .pill{display:inline-block; font-family:"Geist Mono",ui-monospace,monospace; font-size:.76rem; font-weight:600; padding:2px 8px; border-radius:6px; border:1px solid var(--line)}
+  .pill-nogo{color:#ff7b72; border-color:rgba(255,123,114,.35); background:rgba(255,123,114,.1)}
+  .pill-hold{color:var(--accent); border-color:rgba(251,193,30,.35); background:rgba(251,193,30,.1)}
+  .pill-go{color:var(--good); border-color:rgba(63,185,80,.35); background:rgba(63,185,80,.1)}
+  .rc-stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:16px; margin-top:28px}
+  .rc-stat{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px}
+  .rc-stat strong{display:block; font-family:"Geist",sans-serif; font-size:1.75rem; line-height:1.15; color:var(--ink); margin-bottom:4px}
+  .rc-stat span{color:var(--muted); font-size:.86rem}
+  @media (max-width:720px){ .nav nav a:not(.ghost):not([href="#demo"]){display:none} }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
+    <nav>
+      <a href="#demo">Live proof</a>
+      <a href="#queries">Cypher rules</a>
+      <a href="#install">Use in CI</a>
+      <a href="../learn/">Learn</a>
+      <a class="ghost" href="https://github.com/niclasj79/release-check">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">Open-source release gate · Apache-2.0 · Built on Relate by Neo4j</p>
+    <h1>Release Check.</h1>
+    <p class="lede">
+      Your CI is green and your release says <code>GO</code> — except the waiver on a critical bug
+      was revoked two decisions ago, and <code>signer.py</code> changed after the release wheel was
+      built. Release Check compiles commits, SARIF scans, JUnit tests, ADRs, docs, and build
+      artifacts into one embedded <em>Relate (.rl)</em> graph and runs deterministic Cypher 25
+      rules across the joins.
+    </p>
+    <p class="tagline">Zero LLM in the verdict path. Exit codes 0 / 2 / 3. Signed, offline-verifiable Ed25519 receipts.</p>
+    <div class="cta">
+      <a class="btn" href="https://niclasj79.github.io/release-check/">Open live interactive viewer</a>
+      <a class="btn ghost" href="https://github.com/niclasj79/release-check">View source on GitHub</a>
+    </div>
+    <p class="fineprint">Apache-2.0 · Python 3.10+ · Single-file <code>.rl</code> graph · Zero server setup · Zero private dependencies</p>
+  </section>
+
+  <section id="demo" class="band">
+    <div class="wrap">
+      <h2>Proven zero-config on 682 real ADRs — verifiable offline in your browser</h2>
+      <p>
+        Pointed straight at <a href="https://github.com/relatedb/relate"><code>relatedb/relate</code></a>
+        (<code>v1.5.0..HEAD</code>, zero policy JSON), Release Check mapped 35 commits, 511 files,
+        1,693 Rust/Python/TypeScript symbols, 682 real architecture decision records, and 149 docs
+        in ~18.7 seconds — uncovering 453 superseded ADR references (including 89 chains three to
+        five hops deep, such as <code>AGENTS.md → ADR-0046 → ADR-0116 → ADR-0307</code>).
+      </p>
+
+      <div class="rc-stats">
+        <div class="rc-stat"><strong>0 tokens</strong><span>LLM calls in the verdict path</span></div>
+        <div class="rc-stat"><strong>682 ADRs</strong><span>Mapped zero-config on <code>relatedb/relate</code></span></div>
+        <div class="rc-stat"><strong>89 chains</strong><span>Real ≥3-hop superseded citations found</span></div>
+        <div class="rc-stat"><strong>−82.5%</strong><span>Minimal causal proof <code>.rl</code> export (369 KB, verified parity)</span></div>
+      </div>
+
+      <div class="diptych">
+        <figure>
+          <a href="https://niclasj79.github.io/release-check/">
+            <img src="viewer-nogo-tamper.webp" width="1600" height="1067" loading="lazy"
+                 alt="Release Check Offline Viewer showing NO_GO multi-hop evidence graph and real-time WebCrypto Ed25519 tamper detection" />
+          </a>
+          <figcaption class="small muted">
+            <strong>Live tamper proof:</strong> open the zero-CDN
+            <a href="https://niclasj79.github.io/release-check/">interactive viewer</a>, switch
+            between 4 live-signed samples, and click <strong>Simulate Tamper</strong> to forge
+            <code>NO_GO → GO</code> and watch browser WebCrypto Ed25519 catch the SHA-256 mismatch
+            offline.
+          </figcaption>
+        </figure>
+        <figure>
+          <a href="https://niclasj79.github.io/release-check/">
+            <img src="viewer-relate-682adr.webp" width="1600" height="1067" loading="lazy"
+                 alt="Zero-config Release Check audit of relatedb/relate showing 5-hop ADR supersession chains and the Cypher 25 query that found them" />
+          </a>
+          <figcaption class="small muted">
+            <strong>Real-repo supersession lineage:</strong> auto-discovered 5-hop
+            <code>SUPERSEDES</code> chains inside <code>relatedb/relate</code> alongside the exact
+            Cypher 25 query embedded verbatim inside <code>report.json</code>.
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Why releases break at the joins</h2>
+    <p>
+      Individual CI tools only see their own silo. Release Check connects security findings,
+      waiver decisions, superseding ADRs, active docs, test coverage, and built artifacts in one
+      queryable graph.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>Revoked &amp; expired waivers</h3>
+        <p>Security waived critical finding <code>F-01</code> under <code>D-01</code>. A later
+        decision superseded <code>D-01</code> (or the waiver's <code>expires_at</code> passed),
+        silently re-opening the blocker. Verdict: <span class="pill pill-nogo">NO_GO</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Post-build artifact drift</h3>
+        <p>The release artifact was built from an older SHA-256 digest of a source file than the
+        bytes currently checked out on disk. Verdict: <span class="pill pill-nogo">NO_GO</span>.</p>
+      </div>
+      <div class="card">
+        <h3>Stale docs &amp; untested risk</h3>
+        <p>Active docs or <code>AGENTS.md</code> cite superseded decisions up to 16 hops deep, or a
+        touched high-risk file lacks a passing test suite. Verdict: <span class="pill pill-hold">HOLD</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="queries" class="band">
+    <div class="wrap">
+      <h2>Six auditable Cypher 25 queries</h2>
+      <p>
+        Every verdict is computed deterministically by six readable Cypher 25 queries, embedded
+        verbatim inside every JSON report so any auditor can inspect the exact rule logic offline.
+      </p>
+      <div class="rc-table-wrap">
+        <table class="rc-table">
+          <thead>
+            <tr>
+              <th>Check</th>
+              <th>Gate</th>
+              <th>Multi-hop graph join</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><a href="https://github.com/niclasj79/release-check/blob/main/queries/unwaived_blockers.cypher">Unwaived Blockers</a></td>
+              <td><span class="pill pill-nogo">NO_GO</span></td>
+              <td><code>Release → Commit → File ← Finding</code> with no active (unsuperseded, unexpired) <code>Decision -[:WAIVES]→ Finding</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/niclasj79/release-check/blob/main/queries/artifact_provenance_drift.cypher">Artifact Provenance Drift</a></td>
+              <td><span class="pill pill-nogo">NO_GO</span></td>
+              <td><code>Release -[:BUILDS]→ Artifact -[:DERIVES_FROM]→ File</code> where recorded <code>input_sha256 &lt;&gt; file.sha256</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/niclasj79/release-check/blob/main/queries/stale_doc_claims.cypher">Stale Doc Claims</a></td>
+              <td><span class="pill pill-hold">HOLD</span></td>
+              <td>Active <code>DocClaim -[:DOCUMENTS]→ File ←[:TOUCHES]- Commit ←[:INCLUDES]- Release</code> modified after verification or SHA mismatch</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/niclasj79/release-check/blob/main/queries/superseded_references.cypher">Superseded References</a></td>
+              <td><span class="pill pill-hold">HOLD</span></td>
+              <td>Active <code>DocClaim -[:REFERENCES]→ old:Decision ←[:SUPERSEDES*1..16]- gov:Decision</code> tracing full multi-hop lineage</td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/niclasj79/release-check/blob/main/queries/untested_risk_surface.cypher">Untested Risk Surface</a></td>
+              <td><span class="pill pill-hold">HOLD</span></td>
+              <td>High-risk <code>File</code> touched by <code>Release</code> with no passing <code>TestSuite -[:COVERS]→ File</code></td>
+            </tr>
+            <tr>
+              <td><a href="https://github.com/niclasj79/release-check/blob/main/queries/blast_radius_summary.cypher">Blast Radius Summary</a></td>
+              <td><span class="pill pill-go">Context</span></td>
+              <td>Reachable counts across commits, files, symbols, findings, decisions, doc claims, test suites, and artifacts</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" class="wrap">
+    <h2>Use it in CI, locally, or over MCP</h2>
+    <p>
+      Drop Release Check into GitHub Actions with your existing test and security scan outputs.
+      Standard CI exit codes: <code>0</code> = <code>GO</code>, <code>2</code> = <code>HOLD</code>,
+      <code>3</code> = <code>NO_GO</code>, <code>1</code> = error or invalid receipt.
+    </p>
+    <pre class="rc-code"><code>pip install -e ".[relate]"
+pytest --junitxml=pytest.xml
+release-check check . --from-git --junit pytest.xml --sarif scan.sarif --format markdown --sign release.receipt.json</code></pre>
+
+    <p style="margin-top:28px">
+      Run counterfactual <code>what-if</code> simulations inside an isolated Relate transaction with
+      automatic rollback (<code>0</code> disk bytes mutated), export a minimal causal proof
+      <code>.rl</code> database, or expose any <code>.rl</code> snapshot read-only to coding agents
+      over Relate's built-in MCP server:
+    </p>
+    <pre class="rc-code"><code>release-check what-if demo/clean_release.rl --revoke-decision D-03
+release-check check demo/failing_release.rl --export-proof proof.rl --sign failing.receipt.json
+release-check verify failing.receipt.json
+relate serve --database demo/failing_release.rl --read-only --mcp stdio</code></pre>
+
+    <h3 style="margin-top:40px">Upfront scope &amp; limitations</h3>
+    <ul class="proof">
+      <li><strong>Zero-config <code>--from-git</code></strong> builds the Git commit/file/symbol blast radius, flags untested high-risk files, and auto-discovers Markdown ADRs and superseded references under standard ADR directories (YAML frontmatter and MADR/Nygard styles).</li>
+      <li><strong>Security findings and test coverage</strong> consume standard CI files (<code>--sarif</code> from CodeQL/Semgrep/Trivy/Bandit/Ruff and <code>--junit</code> from pytest/cargo nextest/Jest) — without them, those checks stay empty or flag touched high-risk files as untested.</li>
+      <li><strong>Explicit waivers, doc-to-file SHA claims, and build-artifact hashes</strong> read structured ADR/manifest metadata or an optional <code>--policy</code> JSON overlay.</li>
+      <li><strong>Symbol extraction</strong> currently parses Python (<code>ast</code>), Rust, and TypeScript/JavaScript; other languages are tracked at the file and SHA-256 level.</li>
+      <li><strong>Exact 3-backend parity:</strong> native <code>relate-db 1.5.0</code> Python SDK, standalone <code>relate</code> CLI, and zero-dependency pure-Python <code>--replay</code> are verified row-for-row in automated tests.</li>
+    </ul>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Origin &amp; open receipt format</h2>
+      <p class="claim">
+        Release Check is a standalone <strong>Apache-2.0</strong> tool with zero private
+        dependencies. Its signed, offline-verifiable Ed25519 receipt format
+        (<code>attestation_version: 1</code>) and multi-hop supersession model grew out of
+        <a href="../">TLDR-G</a> — a local-first knowledge rendering engine built in Sweden that
+        applies the same verification discipline (<em>Know what matters. See what changed. Prove
+        why.</em>) to versioned enterprise documents, policies, and specifications.
+      </p>
+      <div class="cta" style="margin-top:24px">
+        <a class="btn" href="https://niclasj79.github.io/release-check/">Try the offline viewer</a>
+        <a class="btn ghost" href="https://github.com/niclasj79/release-check">Clone on GitHub</a>
+        <a class="btn ghost" href="../">Explore TLDR-G</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="muted small">© 2026 TLDR-G · <a href="../">Home</a> · <a href="../learn/">Learn</a> · <a href="https://github.com/niclasj79/release-check">Release Check (Apache-2.0)</a></p>
+</footer>
+</body>
+</html>
