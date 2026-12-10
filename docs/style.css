@@ -1,18 +1,29 @@
-/* Brand type, self-hosted (SIL OFL 1.1, fonts/OFL-geist.txt): Geist for headings, Geist Mono
-   for small capitals, as in the logo (docs/design/visuals/brand/README.md, Type). Latin subset. */
+/* Brand type, self-hosted (SIL OFL 1.1: fonts/OFL-geist.txt, OFL-inter.txt, OFL-ibm-plex.txt):
+   Geist (display), Inter (text) and IBM Plex Mono (code/data). No third-party font requests.
+   The doctrine's display face, Satoshi, is not shipped: its licence terms are unread. */
 @font-face{font-family:"Geist"; src:url("fonts/Geist-latin.woff2") format("woff2"); font-weight:100 900; font-display:swap}
 @font-face{font-family:"Geist Mono"; src:url("fonts/GeistMono-latin.woff2") format("woff2"); font-weight:100 900; font-display:swap}
+@font-face{font-family:"Inter"; src:url("fonts/inter-latin-400.woff2") format("woff2"); font-weight:400; font-display:swap}
+@font-face{font-family:"Inter"; src:url("fonts/inter-latin-500.woff2") format("woff2"); font-weight:500; font-display:swap}
+@font-face{font-family:"Inter"; src:url("fonts/inter-latin-600.woff2") format("woff2"); font-weight:600; font-display:swap}
+@font-face{font-family:"IBM Plex Mono"; src:url("fonts/ibm-plex-mono-latin-400.woff2") format("woff2"); font-weight:400; font-display:swap}
+@font-face{font-family:"IBM Plex Mono"; src:url("fonts/ibm-plex-mono-latin-500.woff2") format("woff2"); font-weight:500; font-display:swap}
 
 :root{
-  --bg:#0f1115; --panel:#161922; --ink:#e8eaf0; --muted:#9aa3b2;
-  --accent:#FBC11E; --line:#262b36; --band:#12151c; --good:#3fb950;
+  /* doctrine colour system (TLDR-G_visual_doctrine_playbook.md §7) */
+  --night:#0B0F14; --ink-deep:#111827; --slate:#1F2A37;
+  --focus-blue:#4F8BFF; --accent-violet:#A78BFA; --signal-teal:#22D3EE;
+  --trust-green:#34D399; --warm-amber:#F59E0B; --neutral:#E5E7EB;
+  /* site tokens, aligned to the doctrine ground */
+  --bg:var(--night); --panel:var(--ink-deep); --ink:#e8eaf0; --muted:#9aa3b2;
+  --accent:var(--warm-amber); --line:var(--slate); --band:#12151c; --good:var(--trust-green);
   --max:1040px; --radius:14px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
   margin:0; background:var(--bg); color:var(--ink);
-  font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  font:16px/1.6 "Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   -webkit-font-smoothing:antialiased;
 }
 .wrap{max-width:var(--max); margin:0 auto; padding:0 24px}
@@ -88,18 +99,24 @@ footer{border-top:1px solid var(--line); padding:48px 24px 64px}
 
 /* narrow screens: the nav keeps one line (it had no small-screen rule before the film added a link) */
 @media (max-width:900px){ .nav nav a{margin-left:14px; font-size:.9rem} }
-@media (max-width:720px){ .nav nav a:not(.ghost):not([href="#watch"]){display:none} }
+/* phones: every link stays reachable, on a second row under the logo */
+@media (max-width:720px){
+  .nav .wrap{flex-wrap:wrap; height:auto; padding-top:10px; padding-bottom:8px}
+  .nav nav{width:100%; display:flex; flex-wrap:wrap; gap:4px 16px; margin-top:4px}
+  .nav nav a{margin-left:0}
+}
 
 /* in-page links land below the sticky nav */
 section[id]{scroll-margin-top:64px}
 
-/* brand type on headings and the eyebrow */
+/* brand type on headings and the eyebrow — Geist display, Inter text, IBM Plex Mono for code/data */
 h1,h2,h3,.btn{font-family:"Geist",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-.eyebrow{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace; font-weight:500}
+.eyebrow{font-family:"IBM Plex Mono","Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace; font-weight:500}
+code{font-family:"IBM Plex Mono","Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace}
 footer .lockup{display:block; height:28px; width:auto; margin-bottom:10px}
 
 /* the three verbs under the hero (the product's own line) */
-.tagline{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace; font-weight:500; color:var(--ink); letter-spacing:.02em; margin:-14px 0 28px}
+.tagline{font-family:"IBM Plex Mono","Geist Mono",ui-monospace,SFMono-Regular,Consolas,monospace; font-weight:500; color:var(--ink); letter-spacing:.02em; margin:-14px 0 28px}
 
 /* room under the three-card grids before the next band */
 #how .grid{margin-bottom:56px}
@@ -108,12 +125,12 @@ footer .lockup{display:block; height:28px; width:auto; margin-bottom:10px}
 .hero-band{position:relative; overflow:hidden; border-bottom:1px solid var(--line)}
 .hero-band::before{content:""; position:absolute; inset:0; background:url("hero-lens.webp") right center / auto 100% no-repeat}
 .hero-band::after{content:""; position:absolute; inset:0;
-  background:linear-gradient(90deg, var(--bg) 0%, var(--bg) 36%, rgba(15,17,21,.72) 56%, rgba(15,17,21,.1) 100%),
-             linear-gradient(0deg, var(--bg) 0%, rgba(15,17,21,0) 22%)}
+  background:linear-gradient(90deg, var(--bg) 0%, var(--bg) 36%, rgba(11,15,20,.72) 56%, rgba(11,15,20,.1) 100%),
+             linear-gradient(0deg, var(--bg) 0%, rgba(11,15,20,0) 22%)}
 .hero-band .hero{position:relative; z-index:1}
 @media (max-width:900px){
   .hero-band::before{background-image:url("hero-lens-960.webp"); background-size:cover; background-position:68% center; opacity:.5}
-  .hero-band::after{background:linear-gradient(0deg, var(--bg) 0%, rgba(15,17,21,.55) 70%)}
+  .hero-band::after{background:linear-gradient(0deg, var(--bg) 0%, rgba(11,15,20,.55) 70%)}
 }
 
 /* "How it works" band: the graph image above the heading, fading into the page before the cards */
@@ -121,7 +138,7 @@ footer .lockup{display:block; height:28px; width:auto; margin-bottom:10px}
 .graph-band::before{content:""; position:absolute; left:0; right:0; top:0; height:440px;
   background:url("graph-band.webp") center top / cover no-repeat; opacity:.75}
 .graph-band::after{content:""; position:absolute; left:0; right:0; top:0; height:440px;
-  background:linear-gradient(180deg, var(--bg) 0%, rgba(15,17,21,.25) 30%, rgba(15,17,21,.6) 70%, var(--bg) 100%)}
+  background:linear-gradient(180deg, var(--bg) 0%, rgba(11,15,20,.25) 30%, rgba(11,15,20,.6) 70%, var(--bg) 100%)}
 .graph-band #how{position:relative; z-index:1; padding-top:200px}
 
 /* a real product frame beside its explanation */
@@ -159,6 +176,62 @@ h2{margin-bottom:24px}
   .wrap{padding:0 16px}
   section.wrap{padding:72px 16px}
   section.hero{padding:88px 16px 72px}
-  .nav nav a{margin-left:14px; font-size:.9rem}
+  .nav nav a{margin-left:0; font-size:.9rem}
   .nav nav a.ghost{display:none}
 }
+
+/* ---- doctrine motifs (visual doctrine §5–7): strata, viewport, provenance ---- */
+
+/* a full-width figure for the generated doctrine art */
+.figure{margin:0 0 8px}
+.figure img{display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:var(--radius); box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.figure figcaption{color:var(--muted); font-size:.9rem; margin-top:12px; max-width:720px}
+
+/* the five resolution strata, as HTML labels (never baked into the image) */
+.strata-labels{display:flex; flex-wrap:wrap; gap:8px 20px; margin:18px 0 0; padding:0; list-style:none;
+  font-family:"IBM Plex Mono","Geist Mono",ui-monospace,monospace; font-size:.8rem; color:var(--muted)}
+.strata-labels li{display:flex; align-items:center; gap:8px}
+.strata-labels .dot{width:9px; height:9px; border-radius:50%; flex:none}
+.dot-rendered{background:var(--focus-blue)} .dot-detailed{background:var(--accent-violet)}
+.dot-summarized{background:var(--signal-teal)} .dot-latent{background:#5E6678}
+.dot-source{background:var(--warm-amber)}
+
+/* a thin strata gradient rule — the five layers as one line, for band headers */
+.strata-divider{height:3px; border:0; margin:0 0 32px; border-radius:2px;
+  background:linear-gradient(90deg, var(--focus-blue) 0 20%, var(--accent-violet) 20% 40%, var(--signal-teal) 40% 60%, #5E6678 60% 80%, var(--warm-amber) 80% 100%)}
+
+/* a provenance-trace rule: one thin line from a source dot to the text */
+.rule-trace{border:0; border-top:1px solid var(--line); position:relative; margin:40px 0}
+.rule-trace::before{content:""; position:absolute; left:0; top:-4px; width:7px; height:7px; border-radius:50%; background:var(--signal-teal)}
+.rule-trace::after{content:""; position:absolute; right:0; top:-4px; width:7px; height:7px; border-radius:50%; background:var(--focus-blue)}
+
+/* the render pipeline strip (on /learn/): five stages, left to right */
+.pipeline{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin-top:28px}
+.stage{background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--focus-blue); border-radius:var(--radius); padding:18px}
+.stage h3{font-size:1rem; margin:0 0 4px}
+.stage .step{font-family:"IBM Plex Mono","Geist Mono",ui-monospace,monospace; font-size:.75rem; color:var(--muted); letter-spacing:.08em}
+.stage ul{margin:12px 0 0; padding-left:18px; color:var(--muted); font-size:.92rem}
+.stage ul li{margin-bottom:6px}
+.stage ul li::marker{color:var(--focus-blue)}
+.tag{display:inline-block; font-family:"IBM Plex Mono","Geist Mono",ui-monospace,monospace; font-size:.7rem;
+  font-weight:500; letter-spacing:.06em; padding:2px 9px; border-radius:999px; border:1px solid; margin-top:12px}
+.tag-shipped{color:var(--trust-green); border-color:var(--trust-green)}
+.tag-design{color:var(--warm-amber); border-color:var(--warm-amber)}
+
+/* an excerpt of a real audit report, drawn as HTML (on /organizations/) */
+.report{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px 24px; margin:8px 0 0;
+  box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.report-head{display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px 18px; align-items:baseline;
+  font-family:"IBM Plex Mono","Geist Mono",ui-monospace,monospace; font-size:.8rem; color:var(--muted); letter-spacing:.04em;
+  border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:4px}
+.report-head strong{color:var(--ink); font-weight:500}
+.report table{width:100%; border-collapse:collapse; font-size:.95rem}
+.report td{padding:12px 10px 12px 0; border-bottom:1px solid var(--line); vertical-align:top}
+.report tr:last-child td{border-bottom:0}
+.report .num{font-family:"IBM Plex Mono","Geist Mono",ui-monospace,monospace; font-weight:500; text-align:right; white-space:nowrap; color:var(--ink)}
+.report .act{color:var(--muted); font-size:.9rem}
+.sev{display:inline-block; font-family:"IBM Plex Mono","Geist Mono",ui-monospace,monospace; font-size:.7rem; letter-spacing:.06em;
+  padding:2px 9px; border-radius:999px; border:1px solid; white-space:nowrap}
+.sev-critical{color:#F87171; border-color:#F87171} .sev-warning{color:var(--warm-amber); border-color:var(--warm-amber)}
+.sev-healthy{color:var(--trust-green); border-color:var(--trust-green)}
+@media (max-width:720px){ .report .act{display:none} .report{padding:16px} }

@@ -1,0 +1,104 @@
+# Generated deterministically by tools/export_w3c.py — do not hand-edit.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tldrg: <https://tldr-g.ai/ns/core#> .
+@prefix tldrg_ont: <https://tldr-g.ai/ns/ontology/> .
+@prefix tldrg_rel: <https://tldr-g.ai/ns/relation/> .
+@prefix tldrg_type: <https://tldr-g.ai/ns/entity-type/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://tldr-g.ai/ns/ontology/pack/telecom>
+    a skos:ConceptScheme, tldrg:DomainRelationPack ;
+    dcterms:identifier "tldr-g-pack-telecom" ;
+    dcterms:title "TLDR-G Telecom Relation Pack"@en ;
+    dcterms:description "Telecom / 3GPP / RAN domain relations, seeded from the closure test's telecom gap clusters (deployment events, handover, bearer/slice configuration, spectrum allocation). Fork this for your own operator/vendor domain. The lean core (../edge-ontology-reference.md) already covers ~96% of telecom prose; this pack names the register-specific residue."@en ;
+    tldrg:packVersion 1 ;
+    tldrg:extendsScheme <https://tldr-g.ai/ns/ontology/core> ;
+    tldrg:familyCount 6 .
+
+<https://tldr-g.ai/ns/ontology/pack/telecom/allocates>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/telecom> ;
+    skos:notation "allocates" ;
+    skos:prefLabel "allocates"@en ;
+    skos:definition "a system allocates, assigns, schedules, or grants spectrum, resources, capacity, or identifiers"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:allocates ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+<https://tldr-g.ai/ns/ontology/pack/telecom/configures>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/telecom> ;
+    skos:notation "configures" ;
+    skos:prefLabel "configures"@en ;
+    skos:definition "a network function configures, establishes, provisions, or sets up a bearer, slice, channel, session, or connection"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:configures ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+<https://tldr-g.ai/ns/ontology/pack/telecom/deploys_launches>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/telecom> ;
+    skos:notation "deploys_launches" ;
+    skos:prefLabel "deploys launches"@en ;
+    skos:definition "an operator or vendor launches, deploys, rolls out, or first-offers a network service, technology, or release in a market or at a time"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:deploys_launches ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:date, tldrg_type:location, tldrg_type:product .
+
+<https://tldr-g.ai/ns/ontology/pack/telecom/hands_over>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/telecom> ;
+    skos:notation "hands_over" ;
+    skos:prefLabel "hands over"@en ;
+    skos:definition "a network node hands over or transfers a session, call, or user to another node or cell"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:hands_over ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:product .
+
+<https://tldr-g.ai/ns/ontology/pack/telecom/interfaces_with>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/telecom> ;
+    skos:notation "interfaces_with" ;
+    skos:prefLabel "interfaces with"@en ;
+    skos:definition "a network element interfaces, connects, or communicates with another over a defined reference point or interface"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:interfaces_with ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:organization, tldrg_type:product .
+
+<https://tldr-g.ai/ns/ontology/pack/telecom/serves>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/telecom> ;
+    skos:notation "serves" ;
+    skos:prefLabel "serves"@en ;
+    skos:definition "a network node serves, covers, or provides service to a cell, area, session, or set of users"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:serves ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:location, tldrg_type:organization, tldrg_type:product .

@@ -1,0 +1,1116 @@
+# Generated deterministically by tools/export_w3c.py — do not hand-edit.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tldrg: <https://tldr-g.ai/ns/core#> .
+@prefix tldrg_ont: <https://tldr-g.ai/ns/ontology/> .
+@prefix tldrg_rel: <https://tldr-g.ai/ns/relation/> .
+@prefix tldrg_type: <https://tldr-g.ai/ns/entity-type/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://tldr-g.ai/ns/ontology/core>
+    a skos:ConceptScheme ;
+    dcterms:identifier "tldr-g-edge-ontology" ;
+    dcterms:title "TLDR-G Canonical Edge Ontology"@en ;
+    tldrg:ontologyVersion 3 ;
+    tldrg:familyCount 73 ;
+    skos:hasTopConcept tldrg_ont:tier_semantic, tldrg_ont:tier_structural, tldrg_ont:tier_temporal, tldrg_ont:sigma_authorial, tldrg_ont:sigma_causal, tldrg_ont:sigma_episodic, tldrg_ont:sigma_factual, tldrg_ont:sigma_temporal .
+
+tldrg_ont:tier_semantic
+    a skos:Concept, tldrg:RelationTier ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:topConceptOf <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "semantic" ;
+    skos:prefLabel "semantic tier"@en .
+
+tldrg_ont:tier_structural
+    a skos:Concept, tldrg:RelationTier ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:topConceptOf <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "structural" ;
+    skos:prefLabel "structural tier"@en .
+
+tldrg_ont:tier_temporal
+    a skos:Concept, tldrg:RelationTier ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:topConceptOf <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "temporal" ;
+    skos:prefLabel "temporal tier"@en .
+
+tldrg_ont:sigma_authorial
+    a skos:Concept, tldrg:SigmaClass ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:topConceptOf <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "authorial" ;
+    skos:prefLabel "authorial sigma class"@en .
+
+tldrg_ont:sigma_causal
+    a skos:Concept, tldrg:SigmaClass ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:topConceptOf <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "causal" ;
+    skos:prefLabel "causal sigma class"@en .
+
+tldrg_ont:sigma_episodic
+    a skos:Concept, tldrg:SigmaClass ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:topConceptOf <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "episodic" ;
+    skos:prefLabel "episodic sigma class"@en .
+
+tldrg_ont:sigma_factual
+    a skos:Concept, tldrg:SigmaClass ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:topConceptOf <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "factual" ;
+    skos:prefLabel "factual sigma class"@en .
+
+tldrg_ont:sigma_temporal
+    a skos:Concept, tldrg:SigmaClass ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:topConceptOf <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "temporal" ;
+    skos:prefLabel "temporal sigma class"@en .
+
+tldrg_ont:achieves_addresses
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "achieves_addresses" ;
+    skos:prefLabel "achieves addresses"@en ;
+    skos:definition "a person, organization, or product attains a stated goal or outcome, or concretely addresses a specified problem"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:achieves_addresses ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:acquired
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "acquired" ;
+    skos:prefLabel "acquired"@en ;
+    skos:definition "an organization acquired or bought another organization"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:acquired ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization ;
+    tldrg:tailType tldrg_type:organization .
+
+tldrg_ont:antonym
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "antonym" ;
+    skos:prefLabel "antonym"@en ;
+    skos:definition "two concepts, names, or terms have opposite meanings"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:antonym ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:concept ;
+    tldrg:tailType tldrg_type:concept .
+
+tldrg_ont:applies_to
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "applies_to" ;
+    skos:prefLabel "applies to"@en ;
+    skos:definition "a named law, rule, policy, requirement, standard, or formal classification governs a subject or jurisdiction"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:applies_to ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:law ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person .
+
+tldrg_ont:asserts
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "asserts" ;
+    skos:prefLabel "asserts"@en ;
+    skos:definition "a person, organization, or authored work explicitly states a claim, report, proposal, prediction, or recommendation, not a mere mention"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:asserts ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:authored
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "authored" ;
+    skos:prefLabel "authored"@en ;
+    skos:definition "a person authored or wrote a document, book, or work"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:authored ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+tldrg_ont:born_in
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "born_in" ;
+    skos:prefLabel "born in"@en ;
+    skos:definition "a person's birth is explicitly stated to have occurred in a geographic location"@en ;
+    skos:broader tldrg_ont:tier_temporal, tldrg_ont:sigma_temporal ;
+    skos:exactMatch tldrg_rel:born_in ;
+    tldrg:tier "temporal" ;
+    tldrg:sigmaFamily "temporal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:location .
+
+tldrg_ont:capable_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "capable_of" ;
+    skos:prefLabel "capable of"@en ;
+    skos:definition "a person, organization, product, or concept is capable of an action"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:capable_of ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:caused
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "caused" ;
+    skos:prefLabel "caused"@en ;
+    skos:definition "an event, action, condition, or mechanism directly produces or materially brings about a distinct event or outcome"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:caused ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:event ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:ceo_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "ceo_of" ;
+    skos:prefLabel "ceo of"@en ;
+    skos:definition "a person explicitly holds or held the title of chief executive officer or chief executive of an organization"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:ceo_of ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:organization .
+
+tldrg_ont:changes_into
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "changes_into" ;
+    skos:prefLabel "changes into"@en ;
+    skos:altLabel "becomes"@en ;
+    skos:definition "a subject enters a new role, class, condition, identity, or state rather than remaining unchanged, a change over time; a standing membership in a broader class uses is_a"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:changes_into ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept ;
+    tldrg:renamedFrom "becomes" .
+
+tldrg_ont:combines_with
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "combines_with" ;
+    skos:prefLabel "combines with"@en ;
+    skos:definition "two inputs are merged, mixed, integrated, or joined into one composite system, substance, organization, or result"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:combines_with ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:product .
+
+tldrg_ont:competes_outperforms
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "competes_outperforms" ;
+    skos:prefLabel "competes outperforms"@en ;
+    skos:definition "a person, organization, team, or product directly competes with or explicitly outperforms another in the same contest or market"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:competes_outperforms ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:organization, tldrg_type:person, tldrg_type:product .
+
+tldrg_ont:connects_to
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "connects_to" ;
+    skos:prefLabel "connects to"@en ;
+    skos:definition "two endpoints have an explicit physical, network, transport, interface, or structural link that permits passage, communication, attachment, or coupling"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:connects_to ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product .
+
+tldrg_ont:contains
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "contains" ;
+    skos:prefLabel "contains"@en ;
+    skos:definition "a container, document, collection, location, or event includes non-structural content, occupants, items, or participants"@en ;
+    skos:broader tldrg_ont:tier_structural, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:contains ;
+    tldrg:tier "structural" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:person, tldrg_type:product .
+
+tldrg_ont:created
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "created" ;
+    skos:prefLabel "created"@en ;
+    skos:altLabel "created_by"@en, "founded"@en, "founded_by"@en ;
+    skos:definition "a person or organization created a work, product, or concept, or founded an organization or institution"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:created ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:product ;
+    tldrg:inverseExtractorAlias "created_by", "founded_by" .
+
+tldrg_ont:derived_from
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "derived_from" ;
+    skos:prefLabel "derived from"@en ;
+    skos:definition "a concept, product, or work is derived from or based on another source, or a person, organization, or work is explicitly stated to be inspired by another person, organization, or work; resemblance or a shared topic alone does not qualify"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:derived_from ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product .
+
+tldrg_ont:describes
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "describes" ;
+    skos:prefLabel "describes"@en ;
+    skos:definition "an authored work, depiction, or person is the describer and explicitly describes, represents, depicts, or illustrates a named subject, object, event, or state of affairs; a date or place mentioned alongside a description is not what is described, and a term or symbol receiving its meaning is a definition, not a description"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:describes ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:developed
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "developed" ;
+    skos:prefLabel "developed"@en ;
+    skos:definition "a person or organization designed, engineered, or substantially advanced a product, technology, method, or technical system"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:developed ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+tldrg_ont:died_in
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "died_in" ;
+    skos:prefLabel "died in"@en ;
+    skos:definition "a person's death is explicitly stated to have occurred in a geographic location"@en ;
+    skos:broader tldrg_ont:tier_temporal, tldrg_ont:sigma_temporal ;
+    skos:exactMatch tldrg_rel:died_in ;
+    tldrg:tier "temporal" ;
+    tldrg:sigmaFamily "temporal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:location .
+
+tldrg_ont:discovers
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "discovers" ;
+    skos:prefLabel "discovers"@en ;
+    skos:definition "a person, organization, or instrument newly identifies a previously unknown object, location, phenomenon, fact, or pattern through observation or investigation"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:discovers ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:distinct_from
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "distinct_from" ;
+    skos:prefLabel "distinct from"@en ;
+    skos:definition "two named subjects are explicitly contrasted or stated not to be the same; replacement, independence, and separation from another are not identity distinctions"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:distinct_from ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product .
+
+tldrg_ont:enables
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "enables" ;
+    skos:prefLabel "enables"@en ;
+    skos:definition "a condition, capability, tool, law, or action makes a specified action or outcome possible"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:enables ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:event, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:entails
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "entails" ;
+    skos:prefLabel "entails"@en ;
+    skos:definition "a statement, event, or concept logically entails another"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:entails ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:event ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:expects_predicts
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "expects_predicts" ;
+    skos:prefLabel "expects predicts"@en ;
+    skos:definition "an agent expects, predicts, assumes, or projects an outcome"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:expects_predicts ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:fails_on
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "fails_on" ;
+    skos:prefLabel "fails on"@en ;
+    skos:definition "a person, organization, system, method, or action fails a task, requirement, operating condition, or intended outcome"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:fails_on ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:has_attribute
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "has_attribute" ;
+    skos:prefLabel "has attribute"@en ;
+    skos:altLabel "has_property"@en ;
+    skos:definition "a subject is assigned an explicit descriptive attribute, status, role, or measured value; a class the subject belongs to uses is_a or instance_of, and an asset, right, credential, or position it owns or formally holds is a possession, not an attribute"@en ;
+    skos:broader tldrg_ont:tier_structural, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:has_attribute ;
+    tldrg:tier "structural" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept .
+
+tldrg_ont:holds
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "holds" ;
+    skos:prefLabel "holds"@en ;
+    skos:altLabel "owns"@en, "has"@en ;
+    skos:definition "a person or organization owns or formally holds an asset, right, credential, position, or resource, not merely receives it; a descriptive trait, status, or measured value of the subject uses has_attribute"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:holds ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product ;
+    tldrg:renamedFrom "has" .
+
+tldrg_ont:improves
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "improves" ;
+    skos:prefLabel "improves"@en ;
+    skos:definition "a specified intervention, feature, or change produces an explicit improvement in a target's performance, quality, capability, or outcome"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:improves ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:event, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+tldrg_ont:instance_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "instance_of" ;
+    skos:prefLabel "instance of"@en ;
+    skos:definition "a specific named subject or occurrence is one concrete member of a general class, not a subtype of that class"@en ;
+    skos:broader tldrg_ont:tier_structural, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:instance_of ;
+    tldrg:tier "structural" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept .
+
+tldrg_ont:is_a
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "is_a" ;
+    skos:prefLabel "is a"@en ;
+    skos:definition "a class or named type is a subtype of a broader class, not one individual instance of it"@en ;
+    skos:broader tldrg_ont:tier_structural, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:is_a ;
+    tldrg:tier "structural" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept .
+
+tldrg_ont:knows_learns
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "knows_learns" ;
+    skos:prefLabel "knows learns"@en ;
+    skos:definition "an agent learns, understands, teaches, or trains on knowledge"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:knows_learns ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept .
+
+tldrg_ont:leads
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "leads" ;
+    skos:prefLabel "leads"@en ;
+    skos:definition "a person commands, directs, or chairs an organization, team, program, project, or effort; explicit CEO titles use ceo_of"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:leads ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:organization, tldrg_type:product .
+
+tldrg_ont:located_in
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "located_in" ;
+    skos:prefLabel "located in"@en ;
+    skos:altLabel "at_location"@en, "headquartered_in"@en ;
+    skos:definition "a person resides in or is present at, an organization operates from or is headquartered in, an event occurs at, or a physical object, phenomenon, or smaller geographic location lies within, a geographic location"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:located_in ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:event, tldrg_type:location, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:location .
+
+tldrg_ont:made_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "made_of" ;
+    skos:prefLabel "made of"@en ;
+    skos:definition "a physical object or structure consists materially of a substance or component, not organizational or class members"@en ;
+    skos:broader tldrg_ont:tier_structural, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:made_of ;
+    tldrg:tier "structural" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+tldrg_ont:manner_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "manner_of" ;
+    skos:prefLabel "manner of"@en ;
+    skos:definition "an action or concept is a manner, method, or style of another"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:manner_of ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:event ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:married_to
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "married_to" ;
+    skos:prefLabel "married to"@en ;
+    skos:definition "a person is or was married to another person"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:married_to ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:person .
+
+tldrg_ont:means
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "means" ;
+    skos:prefLabel "means"@en ;
+    skos:altLabel "defined_as"@en ;
+    skos:definition "a term or symbol receives an explicit meaning, criterion, scope, or value, not a classification, alias, or state change; a work depicting or describing a subject uses describes"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:means ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept ;
+    tldrg:renamedFrom "defined_as" .
+
+tldrg_ont:measures_evaluates
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "measures_evaluates" ;
+    skos:prefLabel "measures evaluates"@en ;
+    skos:definition "a person, organization, or instrument explicitly measures, tests, scores, ranks, or evaluates a specified target against a criterion or metric"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:measures_evaluates ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:member_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "member_of" ;
+    skos:prefLabel "member of"@en ;
+    skos:definition "a person or organization belongs by membership to a group or organization; a structural unit of the group, such as a division or department, uses part_of"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:member_of ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:organization .
+
+tldrg_ont:motivated_by_goal
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "motivated_by_goal" ;
+    skos:prefLabel "motivated by goal"@en ;
+    skos:definition "an intentional action, person, or organization acts because it seeks a stated future goal or intended outcome"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:motivated_by_goal ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:event, tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:nationality
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "nationality" ;
+    skos:prefLabel "nationality"@en ;
+    skos:definition "a person is explicitly identified as a citizen or national of a country or nation"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:nationality ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:location .
+
+tldrg_ont:occurred_on
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "occurred_on" ;
+    skos:prefLabel "occurred on"@en ;
+    skos:definition "an event occurred on or during a date or time period"@en ;
+    skos:broader tldrg_ont:tier_temporal, tldrg_ont:sigma_temporal ;
+    skos:exactMatch tldrg_rel:occurred_on ;
+    tldrg:tier "temporal" ;
+    tldrg:sigmaFamily "temporal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:event ;
+    tldrg:tailType tldrg_type:date .
+
+tldrg_ont:operates_maintains
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "operates_maintains" ;
+    skos:prefLabel "operates maintains"@en ;
+    skos:definition "a person or organization operates, runs, manages, maintains, or administers a facility, system, or process"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:operates_maintains ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:location, tldrg_type:organization, tldrg_type:product .
+
+tldrg_ont:parent_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "parent_of" ;
+    skos:prefLabel "parent of"@en ;
+    skos:definition "a person is the parent of another person"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:parent_of ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:person .
+
+tldrg_ont:part_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "part_of" ;
+    skos:prefLabel "part of"@en ;
+    skos:altLabel "has_part"@en ;
+    skos:definition "a structural component, section, geographic subdivision, or organizational unit belongs within a larger whole, not merely a class or association"@en ;
+    skos:broader tldrg_ont:tier_structural, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:part_of ;
+    skos:relatedMatch tldrg_ont:subsidiary_of ;
+    tldrg:tier "structural" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:product ;
+    tldrg:inverseExtractorAlias "has_part" .
+
+tldrg_ont:participated_in
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "participated_in" ;
+    skos:prefLabel "participated in"@en ;
+    skos:definition "a person or organization participated in an event"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:participated_in ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:event .
+
+tldrg_ont:partnered_with
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "partnered_with" ;
+    skos:prefLabel "partnered with"@en ;
+    skos:definition "a person or organization partnered, collaborated, or worked together with another person or organization on a shared work, project, or undertaking; co-authors and co-stars qualify, and co-occurrence or a shared topic alone does not"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:partnered_with ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:organization, tldrg_type:person .
+
+tldrg_ont:prevents_constrains
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "prevents_constrains" ;
+    skos:prefLabel "prevents constrains"@en ;
+    skos:definition "a law, condition, mechanism, or action materially blocks, limits, or binds a specified action or outcome"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:prevents_constrains ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:law, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:processes_data
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "processes_data" ;
+    skos:prefLabel "processes data"@en ;
+    skos:definition "a system ingests, extracts, retrieves, renders, computes, or queries data"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:processes_data ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+tldrg_ont:publishes
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "publishes" ;
+    skos:prefLabel "publishes"@en ;
+    skos:definition "an agent publishes, releases, ships, or launches a work or version, making it available; bringing the work into being uses created"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:publishes ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:receives_action
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "receives_action" ;
+    skos:prefLabel "receives action"@en ;
+    skos:definition "a person, organization, product, law, or place receives or undergoes a named action, treatment, decision, designation, or award"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:receives_action ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:law, tldrg_type:location, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:references
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "references" ;
+    skos:prefLabel "references"@en ;
+    skos:definition "a person, organization, or authored work explicitly cites, quotes, names, or hyperlinks a source or referent"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:references ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product .
+
+tldrg_ont:related_to
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "related_to" ;
+    skos:prefLabel "related to"@en ;
+    skos:definition "two subjects have an explicit relationship with no more specific canonical family; co-occurrence alone does not qualify"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:related_to ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:concept ;
+    tldrg:tailType tldrg_type:concept .
+
+tldrg_ont:replaces_supersedes
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "replaces_supersedes" ;
+    skos:prefLabel "replaces supersedes"@en ;
+    skos:definition "a newer product, system, policy, standard, organization, or version displaces an older functional counterpart; role-holders use succeeded_by"@en ;
+    skos:broader tldrg_ont:tier_temporal, tldrg_ont:sigma_temporal ;
+    skos:exactMatch tldrg_rel:replaces_supersedes ;
+    tldrg:tier "temporal" ;
+    tldrg:sigmaFamily "temporal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:product .
+
+tldrg_ont:requires
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "requires" ;
+    skos:prefLabel "requires"@en ;
+    skos:altLabel "depends_on"@en, "has_prerequisite"@en ;
+    skos:definition "an action, event, or concept requires another condition or resource, or the continued existence, operation, validity, or outcome of a subject materially relies on a specified resource, condition, system, or actor"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:requires ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:event, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:organization, tldrg_type:product .
+
+tldrg_ont:selects_decides
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "selects_decides" ;
+    skos:prefLabel "selects decides"@en ;
+    skos:definition "an agent selects, chooses, picks, or decides on an option"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:selects_decides ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:signed
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "signed" ;
+    skos:prefLabel "signed"@en ;
+    skos:definition "a person or organization formally signs, executes, ratifies, or approves a named law, agreement, treaty, or document"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:signed ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:event, tldrg_type:law, tldrg_type:product .
+
+tldrg_ont:similar_to
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "similar_to" ;
+    skos:prefLabel "similar to"@en ;
+    skos:definition "two named subjects are explicitly stated to resemble one another in kind, meaning, role, or behavior; rivalry, ranking, re-enactment, and mere relatedness are comparisons but not resemblance"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:similar_to ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product .
+
+tldrg_ont:stores_preserves
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "stores_preserves" ;
+    skos:prefLabel "stores preserves"@en ;
+    skos:definition "a system stores, saves, records, logs, archives, or preserves data or provenance"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:stores_preserves ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:law, tldrg_type:product .
+
+tldrg_ont:subsidiary_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "subsidiary_of" ;
+    skos:prefLabel "subsidiary of"@en ;
+    skos:definition "an organization is a subsidiary or division of another organization"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:subsidiary_of ;
+    skos:relatedMatch tldrg_ont:part_of ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization ;
+    tldrg:tailType tldrg_type:organization .
+
+tldrg_ont:succeeded_by
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "succeeded_by" ;
+    skos:prefLabel "succeeded by"@en ;
+    skos:altLabel "preceded_by"@en ;
+    skos:definition "a person or organization is replaced by another holder of the same office, leadership position, governing role, or institutional function"@en ;
+    skos:broader tldrg_ont:tier_temporal, tldrg_ont:sigma_temporal ;
+    skos:exactMatch tldrg_rel:succeeded_by ;
+    tldrg:tier "temporal" ;
+    tldrg:sigmaFamily "temporal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:organization, tldrg_type:person ;
+    tldrg:inverseExtractorAlias "preceded_by" .
+
+tldrg_ont:synonym
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "synonym" ;
+    skos:prefLabel "synonym"@en ;
+    skos:definition "two terms have equivalent meaning, or two names or aliases denote the same referent; similarity and versioning do not qualify"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:synonym ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric true ;
+    tldrg:headType tldrg_type:concept ;
+    tldrg:tailType tldrg_type:concept .
+
+tldrg_ont:targets_aims
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "targets_aims" ;
+    skos:prefLabel "targets aims"@en ;
+    skos:definition "a person, organization, or product intentionally pursues, prioritizes, or is designed toward a stated goal, audience, outcome, or operational target"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:targets_aims ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:tracks_monitors
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "tracks_monitors" ;
+    skos:prefLabel "tracks monitors"@en ;
+    skos:definition "a person, organization, or instrument repeatedly observes or records a target's state, location, or changes over time"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:tracks_monitors ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:transacts
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "transacts" ;
+    skos:prefLabel "transacts"@en ;
+    skos:definition "a person or organization buys, sells, pays for, or funds a named good, service, asset, security, contract, or funded undertaking, as a purchase or payment; the date, place, or amount of a transaction is not the thing transacted, and the movement of an item to its recipient uses transfers_to"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:transacts ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:product .
+
+tldrg_ont:transfers_to
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "transfers_to" ;
+    skos:prefLabel "transfers to"@en ;
+    skos:definition "a person, organization, or product is explicitly moved, assigned, delivered, sold, or conveyed to a named recipient or destination, a movement to the recipient; the purchase or payment itself uses transacts"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:transfers_to ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:location, tldrg_type:organization, tldrg_type:person, tldrg_type:product .
+
+tldrg_ont:transforms
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "transforms" ;
+    skos:prefLabel "transforms"@en ;
+    skos:definition "a process, input, or intervention explicitly changes the state, scale, quantity, or representation of a target"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:transforms ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:event, tldrg_type:organization, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+tldrg_ont:used_for
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "used_for" ;
+    skos:prefLabel "used for"@en ;
+    skos:definition "a tool, artifact, method, facility, or resource is intentionally employed to perform a stated task or achieve a stated purpose"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:used_for ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event .
+
+tldrg_ont:uses
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "uses" ;
+    skos:prefLabel "uses"@en ;
+    skos:definition "an agent or system uses, applies, or consumes a tool, method, or resource"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:uses ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product .
+
+tldrg_ont:verifies
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "verifies" ;
+    skos:prefLabel "verifies"@en ;
+    skos:definition "an agent verifies, validates, confirms, audits, or proves a claim"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:verifies ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:organization, tldrg_type:person, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:event, tldrg_type:product .
+
+tldrg_ont:version_of
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "version_of" ;
+    skos:prefLabel "version of"@en ;
+    skos:altLabel "form_of"@en ;
+    skos:definition "a subject is an alternate version, inflection, or embodiment of the same identity or content, not the action 'to form'"@en ;
+    skos:broader tldrg_ont:tier_structural, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:version_of ;
+    tldrg:tier "structural" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:product ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:product ;
+    tldrg:renamedFrom "form_of" .
+
+tldrg_ont:works_at
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/core> ;
+    skos:notation "works_at" ;
+    skos:prefLabel "works at"@en ;
+    skos:definition "a person is employed by or works at an organization"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_factual ;
+    skos:exactMatch tldrg_rel:works_at ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "factual" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:person ;
+    tldrg:tailType tldrg_type:organization .

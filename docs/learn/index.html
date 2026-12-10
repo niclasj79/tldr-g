@@ -13,9 +13,10 @@
   <div class="wrap">
     <a class="brand" href="../"><img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
     <nav>
-      <a href="../#watch">Watch</a>
-      <a href="../#how">How it works</a>
-      <a href="../#install">Get it</a>
+      <a href="../">Product</a>
+      <a href="../organizations/">Organizations</a>
+      <a href="../builders/">Builders</a>
+      <a href="../release-check/">Release Check</a>
       <a href="./">Learn</a>
       <a class="ghost" href="https://github.com/niclasj79/tldr-g">GitHub</a>
     </nav>
@@ -85,6 +86,72 @@
     <p>The <a href="../visual-demo/">visual demo</a> runs in your browser and draws a corpus as
     terrain you can descend, to show the architecture at work. Its corpus is
     <strong>synthetic</strong>, and every figure on screen is a design concept, not a benchmark.</p>
+  </section>
+
+  <section class="wrap">
+    <h2>How an answer is rendered</h2>
+    <p>The pipeline below is the architecture as it ships today, with the design targets
+    marked. Shipped means it runs in the current engine; design means it is a target for a
+    later release — not a promise about a date.</p>
+    <figure class="figure">
+      <img src="../brand/tldr-g-provenance.webp" width="2352" height="1008" loading="lazy" alt="Thin guide-lines tracing from glowing source markers along the bottom into one luminous focal cluster — every rendered answer traces back to its sources" />
+      <figcaption>Every rendered answer traces back to its sources. The receipt names them, and anyone can check them offline.</figcaption>
+    </figure>
+    <div class="pipeline">
+      <div class="stage">
+        <p class="step">01</p>
+        <h3>Ingest &amp; Structure</h3>
+        <ul>
+          <li>Documents in their own formats</li>
+          <li>Extraction and normalisation, with source links</li>
+          <li>Contradiction check inside the engine — <em>v0.4 / design</em> (the audit lists candidates for review today)</li>
+        </ul>
+        <span class="tag tag-shipped">SHIPPED</span>
+        <span class="tag tag-design">v0.4 / DESIGN</span>
+      </div>
+      <div class="stage">
+        <p class="step">02</p>
+        <h3>Knowledge Graph</h3>
+        <ul>
+          <li>Typed names and relations, with the connections between them kept</li>
+          <li>Single-file local store — your data stays on your machine</li>
+        </ul>
+        <span class="tag tag-shipped">SHIPPED</span>
+      </div>
+      <div class="stage">
+        <p class="step">03</p>
+        <h3>Query Understanding</h3>
+        <ul>
+          <li>Intent and domain steer the search window</li>
+          <li>Query manifold — <em>v0.4 / design</em></li>
+        </ul>
+        <span class="tag tag-shipped">SHIPPED</span>
+        <span class="tag tag-design">v0.4 / DESIGN</span>
+      </div>
+      <div class="stage">
+        <p class="step">04</p>
+        <h3>Render Engine</h3>
+        <ul>
+          <li>Fixed-resolution render under a hard token ceiling</li>
+          <li>Verbatim source passages as the evidence</li>
+          <li>Variable-resolution assembly — <em>v0.4 / design</em></li>
+        </ul>
+        <span class="tag tag-shipped">SHIPPED</span>
+        <span class="tag tag-design">v0.4 / DESIGN</span>
+      </div>
+      <div class="stage">
+        <p class="step">05</p>
+        <h3>Deliver &amp; Attest</h3>
+        <ul>
+          <li>Answer with verbatim sources</li>
+          <li>Superseded-edition flag on every citation</li>
+          <li>Offline Ed25519 receipt — verifiable without us</li>
+        </ul>
+        <span class="tag tag-shipped">SHIPPED</span>
+      </div>
+    </div>
+    <p class="fineprint">Access control (RBAC, tenant isolation) is a design target for the
+    server tier, not in the desktop app.</p>
   </section>
 </main>
 

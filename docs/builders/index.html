@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TLDR-G for Builders: ship with AI coding agents, under gates that hold</title>
+<meta name="description" content="How TLDR-G is built: one architect directing AI coding agents under mechanical gates. The open starter kit, an MCP server for your own agent, Release Check (Apache-2.0), signed receipts you can verify offline, and hands-on workshops." />
+<link rel="stylesheet" href="../style.css" />
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
+    <nav>
+      <a href="../">Product</a>
+      <a href="../organizations/">Organizations</a>
+      <a href="./">Builders</a>
+      <a href="../release-check/">Release Check</a>
+      <a href="../learn/">Learn</a>
+      <a class="ghost" href="https://github.com/niclasj79/tldr-g">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Reader: developers and technical evaluators working with AI coding agents. Method first,
+       then the free engine for their own agent, then the open proofs (CMO pass 2026-12-10).
+       Elapsed time in weeks from the first commit (2026-02-23); counts from git and the
+       newest full test census (velocity-numbers skill). -->
+  <section class="hero wrap">
+    <p class="eyebrow">For builders</p>
+    <h1>Ship with AI agents. Keep control.</h1>
+    <p class="lede">
+      TLDR-G is built by one architect directing several AI coding agents. In about 41 weeks that
+      produced more than 11,000 commits and 17,599 automated tests, with every change run through
+      <em>mechanical gates</em> before it merges. Here is the method, the open kit behind it, and how
+      to plug the free engine into your own agent.
+    </p>
+    <div class="cta">
+      <a class="btn" href="#method">How the method works</a>
+      <a class="btn ghost" href="#agent">Connect your agent</a>
+    </div>
+  </section>
+
+  <section id="method" class="wrap">
+    <h2>Models propose. Gates decide.</h2>
+    <p class="claim">
+      Put AI where tests can catch it. Put mechanical gates where trust matters. Never ask a
+      second model to judge whether the first one was right.
+    </p>
+    <p>
+      Each agent works in its own isolated copy of the code, against a written contract instead of
+      a loose prompt. Before a change merges, it runs through the tests, the invariant checks and the quality
+      counts, and those counts are only allowed to improve. Work our agents do overnight on the core
+      engine gets a reviewer from a different model family. We check the claims in our own docs against the code itself.
+    </p>
+    <ul class="proof">
+      <li><strong>More than 11,000 commits and 17,599 automated tests</strong> in about 41 weeks</li>
+      <li>One writer per copy of the code, so parallel agents don't overwrite each other</li>
+      <li>The contracts, templates and disciplines are open as a starter kit (Apache-2.0)</li>
+    </ul>
+    <div class="cta">
+      <a class="btn" href="https://github.com/niclasj79/tldr-g/tree/main/primitives/agent-harness">Get the open starter kit</a>
+      <a class="btn ghost" href="#workshops">Workshops</a>
+    </div>
+
+    <h3>Why the gate can't be another model</h3>
+    <p>
+      In one of our extraction tests, an open 14B model (Qwen3-14B) at temperature 0 got
+      <strong>45% of structured facts wrong (68 of 151)</strong>: 39 spans that drifted from their
+      source, 17 retyped values, and 12 licensing failures, including 6 negations on passages that
+      contained none. It even invented a <code>has_pet</code> attribute for a film's cast credit.
+      The JSON was plausible and passed schema validation. Models are good proposers and poor
+      gatekeepers, so our gate is mechanical.
+    </p>
+    <p class="fineprint">30 public HotpotQA passages, extraction stage, December 2026. Not an end-to-end question-answering benchmark.</p>
+  </section>
+
+  <section id="agent" class="band">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <h2>Give your agent a memory it can prove</h2>
+          <p>
+            The free engine ships with an MCP server. Point any MCP client at it (Claude Desktop,
+            Cursor, Cline or your own) and your agent can search your documents and hand back a
+            signed receipt for an answer, which anyone can check offline. It runs on your machine,
+            with no API key and no account.
+          </p>
+          <div class="cta">
+            <a class="btn" href="https://github.com/niclasj79/tldr-g/blob/main/docs/MCP-QUICKSTART.md">Five-minute MCP quickstart</a>
+            <a class="btn ghost" href="../#install">Download free (Windows)</a>
+          </div>
+        </div>
+        <figure class="figure">
+          <img src="../brand/tldr-g-viewport.webp" width="2352" height="1008" loading="lazy" alt="A translucent lens selecting one cluster of luminous points from a ghosted field: the part that answers the question in full detail, the rest still present" />
+          <figcaption>The engine hands your agent the part that answers the question in full detail.
+          The rest stays present, just out of frame.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="release-check" class="wrap">
+    <h2>Open proof: Release Check (Apache-2.0)</h2>
+    <p>
+      A release gate with no AI in the verdict. It reads your commits, security scans, test
+      results, decision records and build artifacts, joins them, and answers readable queries
+      across them. Every verdict gets a signed receipt anyone can verify offline.
+    </p>
+    <ul class="proof">
+      <li><strong>682 real decision records in 18.7 seconds</strong>, with no setup, on a real
+      open-source repository, including 89 chains of superseded decisions three to five steps deep</li>
+      <li>A live tamper test in your browser: change one word and the receipt fails</li>
+    </ul>
+    <div class="cta">
+      <a class="btn" href="../release-check/">Open Release Check</a>
+      <a class="btn ghost" href="https://github.com/niclasj79/release-check">View source on GitHub</a>
+    </div>
+    <p class="fineprint">No AI in the verdict is Release Check's rule. TLDR-G itself lets you
+    choose a local or cloud model; what is deterministic there is the receipt.</p>
+  </section>
+
+  <!-- The handshake, for the readers who need it: architects, security and procurement
+       reviewers, auditors. Shipped vs planned kept apart (strategy.md line 47). -->
+  <section id="receipts" class="band">
+    <div class="wrap">
+      <h2>For architects and security reviewers: a receipt that travels</h2>
+      <p>
+        When AI output moves between teams, vendors or companies, the record of what it was built
+        from usually stays behind on someone else's server. TLDR-G signs the question and the
+        fingerprints of its evidence into a small receipt (Ed25519) that travels with the answer.
+        The recipient checks it offline, with an open-source verifier and an open format.
+      </p>
+      <div class="grid">
+        <div class="card">
+          <h3>Shipping today</h3>
+          <p>Signed receipts on engine answers. Signed receipts on Release Check verdicts. The
+          standalone offline verifier, with no server and no account.</p>
+        </div>
+        <div class="card">
+          <h3>Planned for v0.5</h3>
+          <p>The TLDR-G Server, which shares selected evidence across an organisation's boundary
+          and keeps the rest private.</p>
+        </div>
+      </div>
+      <ul class="proof">
+        <li>A signature proves the evidence has not been changed. Who signed it is a separate check.</li>
+        <li>A receipt proves the answer was built from the sources it names. It does not prove those sources are right.</li>
+      </ul>
+      <div class="cta">
+        <a class="btn ghost" href="https://github.com/niclasj79/tldr-g">Read the receipt format (Apache-2.0 SDK)</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="workshops" class="wrap">
+    <h2>Workshops and retrofit sprints</h2>
+    <p>
+      For engineering teams who want hands-on help putting gates around their own AI coding agents.
+      Limited capacity: at most two days a month.
+    </p>
+    <div class="grid">
+      <div class="card">
+        <h3>Half-day workshop: 45,000 SEK</h3>
+        <p>Gates for your own repository, hands-on.</p>
+      </div>
+      <div class="card">
+        <h3>Full-day workshop: 85,000 SEK</h3>
+        <p>The full gate set, plus the receipt format your auditors can check offline.</p>
+      </div>
+      <div class="card">
+        <h3>2-week retrofit sprint: 120,000–150,000 SEK</h3>
+        <p>We wire the gates into your pipeline and leave the harness behind.</p>
+      </div>
+    </div>
+    <p>
+      <strong>Half of a workshop fee counts</strong> toward a Knowledge Health Audit or a pilot
+      booked within 90 days. Scope: harnesses, contracts, Release Check and mechanical gates.
+    </p>
+    <div class="cta">
+      <a class="btn" href="mailto:niclas@tldr-g.ai?subject=TLDR-G%20workshop">Request a workshop date</a>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Need the same for company documents?</h2>
+      <p>
+        The receipts on this page are the same ones TLDR-G puts on answers from company documents,
+        policies and decisions.
+      </p>
+      <div class="cta">
+        <a class="btn" href="../organizations/">For organizations</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="foot-grid">
+    <div>
+      <img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="104" height="28" />
+      <p class="muted">The knowledge rendering engine. Built in Sweden 🇸🇪 · Runs on your machine.</p>
+    </div>
+    <div>
+      <p class="muted">Connect</p>
+      <a href="https://github.com/niclasj79/tldr-g">GitHub</a><br/>
+      <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G">Email: niclas@tldr-g.ai</a>
+    </div>
+    <div>
+      <p class="muted">Read</p>
+      <a href="../">Product</a><br/>
+      <a href="../organizations/">Organizations</a><br/>
+      <a href="./">Builders</a><br/>
+      <a href="../release-check/">Release Check</a><br/>
+      <a href="../learn/">Learn</a>
+    </div>
+  </div>
+  <p class="muted small">© 2026 · Knowledge that flows without losing truth.</p>
+</footer>
+</body>
+</html>

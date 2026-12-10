@@ -45,7 +45,7 @@
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="../"><img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
-    <nav>
+    <nav aria-label="Main navigation">
       <a href="#demo">Live proof</a>
       <a href="#queries">Cypher rules</a>
       <a href="#install">Use in CI</a>
@@ -156,7 +156,7 @@
         verbatim inside every JSON report so any auditor can inspect the exact rule logic offline.
       </p>
       <div class="rc-table-wrap">
-        <table class="rc-table">
+        <table class="rc-table" aria-label="Release gate queries and evidence joins">
           <thead>
             <tr>
               <th>Check</th>
@@ -223,6 +223,17 @@ release-check check demo/failing_release.rl --export-proof proof.rl --sign faili
 release-check verify failing.receipt.json
 relate serve --database demo/failing_release.rl --read-only --mcp stdio</code></pre>
 
+    <h3>Offline verification &amp; signed receipt contract</h3>
+    <p>
+      The JSON report uses <code>release-check-report/1</code>. A signed, offline-verifiable
+      receipt wraps that report with <code>payload_type: release_verdict</code> and
+      <code>attestation_version: 1</code>. Use <code>release-check verify</code> to check it
+      offline. The offline bundle verifier uses the same exit contract:
+      <code>0 = GO</code>, <code>2 = HOLD</code>, <code>3 = NO_GO</code>, <code>1 = ERROR</code>.
+      A valid signature checks integrity against the embedded public key; establish trust in
+      the signer by comparing that key with a trusted key obtained independently.
+    </p>
+
     <h3 style="margin-top:40px">Upfront scope &amp; limitations</h3>
     <ul class="proof">
       <li><strong>Zero-config <code>--from-git</code></strong> builds the Git commit/file/symbol blast radius, flags untested high-risk files, and auto-discovers Markdown ADRs and superseded references under standard ADR directories (YAML frontmatter and MADR/Nygard styles).</li>
@@ -251,6 +262,7 @@ relate serve --database demo/failing_release.rl --read-only --mcp stdio</code></
       </div>
     </div>
   </section>
+
 </main>
 
 <footer class="wrap">

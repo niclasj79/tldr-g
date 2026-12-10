@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TLDR-G for Organizations: find the documents your AI should no longer read</title>
+<meta name="description" content="A fixed-fee Knowledge Health Audit finds the out-of-date and conflicting documents in one document set of yours, with a recommended fix for each. Then paid pilots, a living map of your sector, and a server of your own." />
+<link rel="stylesheet" href="../style.css" />
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
+    <nav>
+      <a href="../">Product</a>
+      <a href="./">Organizations</a>
+      <a href="../builders/">Builders</a>
+      <a href="../release-check/">Release Check</a>
+      <a href="../learn/">Learn</a>
+      <a class="ghost" href="https://github.com/niclasj79/tldr-g">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- Reader: operations, quality, legal and IT leaders who own a document set. Lead with errors
+       and hours; the receipt is the closer (strategy.md § 2 packaging rule; CMO pass 2026-12-10). -->
+  <section class="hero wrap">
+    <p class="eyebrow">For organizations</p>
+    <h1>Your AI reads the old version too.</h1>
+    <p class="lede">
+      AI assistants answer from whatever documents they are given, including editions that a later
+      decision replaced. The Knowledge Health Audit finds those documents in one set of yours, and
+      the statements that conflict, with <em>the fix</em> for each. It works beside the
+      AI tools you already use.
+    </p>
+    <div class="cta">
+      <a class="btn" href="mailto:niclas@tldr-g.ai?subject=Knowledge%20Health%20Audit">Book a Knowledge Health Audit</a>
+      <a class="btn ghost" href="#report">See a real report</a>
+    </div>
+    <p class="fineprint">Fixed fee 30,000–50,000 SEK · About one week · 50–300 documents · Read-only: your documents are never changed</p>
+    <!-- Rows copied from runs/reports/living-canon-audit.md (December 2026). The 193 row comes
+         from the read-only scan of 667 documents; the 4, 456, 31 and 0 rows from the 169-document
+         set. Keep the caption saying so. -->
+    <figure class="figure" id="report">
+      <div class="report" role="table" aria-label="Excerpt of a Knowledge Health Audit report">
+        <div class="report-head">
+          <span><strong>Knowledge Health Audit</strong> · our own working documents · December 2026</span>
+          <span>16 of 16 checks</span>
+        </div>
+        <table>
+          <tr><td><span class="sev sev-critical">CRITICAL</span></td><td>Live references to superseded documents</td><td class="num">193</td><td class="act">Point each one at its successor, or label it as historical.</td></tr>
+          <tr><td><span class="sev sev-critical">CRITICAL</span></td><td>Statements that explicitly contradict another</td><td class="num">4</td><td class="act">Review each with its owner; retire the losing source.</td></tr>
+          <tr><td><span class="sev sev-warning">WARNING</span></td><td>Conflicting statements to confirm</td><td class="num">456</td><td class="act">Confirm which is current; supersede the stale one.</td></tr>
+          <tr><td><span class="sev sev-warning">WARNING</span></td><td>Facts that only withdrawn editions support</td><td class="num">31</td><td class="act">Re-confirm against the current edition, or retire.</td></tr>
+          <tr><td><span class="sev sev-healthy">HEALTHY</span></td><td>Passages with no source</td><td class="num">0</td><td class="act">None required.</td></tr>
+        </table>
+      </div>
+      <figcaption>The top of the report from our own audit. The first row comes from a read-only scan of 667 of our documents; the others from
+      a set of 169. The audit changed nothing: every file's fingerprint was the same before and after.</figcaption>
+    </figure>
+  </section>
+
+  <section id="quality" class="wrap">
+    <h2>What you get back</h2>
+    <p>A report in plain sentences: an overall grade, the top actions ranked by severity, and a
+    recommended fix for every finding.</p>
+
+    <h3>How good is it?</h3>
+    <p>We keep a list of 10 real problems we already knew about in those documents. The audit
+    caught all 10. Conflicting statements are listed as candidates for you to confirm.</p>
+  </section>
+
+  <section id="why" class="band">
+    <div class="wrap">
+      <h2>The cost is in the checking</h2>
+      <ul class="proof">
+        <li><strong>40%</strong> of US desk workers received workslop (AI-generated work that looks finished and isn't) in the past month. Each incident takes about 2 hours to resolve. (BetterUp Labs with Stanford Social Media Lab, 2025, n=1,150)</li>
+        <li>Only <strong>33%</strong> of senior legal professionals trust the results of AI-assisted legal work, and <strong>89%</strong> believe it should be checked by a human. (Morae, AI in Legal Report 2026, n=850)</li>
+        <li>Three leading AI legal research tools each hallucinated <strong>17–33%</strong> of the time in a 2024 study. (Magesh et al., Stanford authors)</li>
+      </ul>
+      <div class="grid">
+        <div class="card">
+          <h3>Hours spent checking</h3>
+          <p>One senior professional at 2,000 SEK/hour who spends 2 hours a week checking and
+          rewriting AI output costs 200,000 SEK a year. A team of ten costs 2 million.</p>
+        </div>
+        <div class="card">
+          <h3>One wrong decision</h3>
+          <p>A filing that cites retired guidance. A permit granted on superseded rules. A board
+          decision built on a contradicted claim. One a year costs more than the audit.</p>
+        </div>
+        <div class="card">
+          <h3>The regulator's clock</h3>
+          <p>Sweden's Cybersecurity Act (Cybersäkerhetslagen, implementing NIS2) has applied since
+          15 January 2026. It requires documented risk management, and building that evidence
+          trail is where the hours go.</p>
+        </div>
+      </div>
+      <p class="fineprint">The cost examples are arithmetic with stated assumptions, not measured customer returns.</p>
+    </div>
+  </section>
+
+  <section id="audit" class="wrap">
+    <h2>The audit, in one week</h2>
+    <ul class="proof">
+      <li>Documents cited as current that a later edition replaced</li>
+      <li>Statements that conflict, for you to confirm</li>
+      <li>Claims with no supporting source</li>
+      <li>Facts that only withdrawn editions support</li>
+    </ul>
+    <p>Each finding names the sources it was built from. It does not prove those sources are right,
+    and the report says so.</p>
+    <p><strong>30,000–50,000 SEK, fixed. About one week. 50–300 documents.</strong> That is less
+    than one week of one senior professional's time (40 hours at 2,000 SEK/hour is 80,000 SEK), and
+    below a Swedish pre-study (50,000–180,000 SEK). It pays for itself if it saves about a
+    quarter of one person's checking time for a year.</p>
+    <div class="cta">
+      <a class="btn" href="mailto:niclas@tldr-g.ai?subject=Knowledge%20Health%20Audit">Book a Knowledge Health Audit</a>
+    </div>
+  </section>
+
+  <section id="pilots" class="band">
+    <div class="wrap">
+      <h2>After the audit: a pilot, then your own server</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Firm pilot: 150,000–250,000 SEK</h3>
+          <p>About 10 users for 3 months, with written success criteria and a conversion clause.
+          The pilot either converts or ends cleanly.</p>
+        </div>
+        <div class="card">
+          <h3>Swedish public-sector pilot: 400,000–650,000 SEK</h3>
+          <p>Below the Swedish direct-award threshold, so an agency can buy it without a full
+          procurement.</p>
+        </div>
+        <div class="card">
+          <h3>TLDR-G Server: from 900,000 SEK/year</h3>
+          <p>Runs on your own servers, with an SLA. Arrives with v0.5; the desktop app ships today.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Map has its own buyer (strategy.md § 2, cohort 2: ecosystem and strategy commissioners).
+       The picture is the visual demo: synthetic corpus, stand-in engine. The caption must say so. -->
+  <section id="maps" class="wrap">
+    <div class="split">
+      <div>
+        <p class="eyebrow">For strategy and ecosystem teams</p>
+        <h2>A map of your sector that stays current</h2>
+        <p>A sector map delivered as a PDF starts going out of date the day it arrives. A
+        Commissioned Living Ecosystem Map is an interactive atlas of a sector, a regulation or a
+        research field, drawn from its documents. Every region leads back to the passages it came
+        from, and the map can be rebuilt when the documents change.</p>
+        <p><strong>50,000–150,000 SEK, fixed.</strong></p>
+        <div class="cta">
+          <a class="btn ghost" href="mailto:niclas@tldr-g.ai?subject=Commissioned%20Living%20Ecosystem%20Map">Commission a map</a>
+        </div>
+      </div>
+      <figure class="figure">
+        <a href="../visual-demo/"><img src="../brand/tldr-g-atlas-demo.webp" width="1400" height="1040" loading="lazy"
+             alt="An atlas view of a made-up energy sector: coloured regions such as Generation Assets, Storage and Flexibility, and Permitting, Environment and Land"></a>
+        <figcaption>A design demo of the map view, over a made-up energy sector.
+        <a href="../visual-demo/">Explore it live</a>.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="proof" class="band">
+    <div class="wrap">
+      <h2>The proof stays with you</h2>
+      <p>Every answer from TLDR-G comes with a signed receipt: the question and the evidence it used,
+      signed before any model is asked. You keep it, and anyone can check it offline, with no
+      account and no server of ours. Your documents stay in the EU, on your machine or your server.</p>
+      <ul class="proof">
+        <li>A signature proves the evidence has not been changed. Who signed it is a separate check.</li>
+        <li>A receipt proves the answer was built from the sources it names. It does not prove those sources are right.</li>
+        <li>No regulation requires a signed receipt. It is how you show your work.</li>
+        <li>A GDPR erasure request removes the person's data from every part of the engine's store. That ships today.</li>
+      </ul>
+      <div class="cta">
+        <a class="btn" href="mailto:niclas@tldr-g.ai?subject=TLDR-G%20scoping%20call">Book a 30-minute call</a>
+      </div>
+      <p class="fineprint">One conversation tells us both whether your documents are a good fit for an audit.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="foot-grid">
+    <div>
+      <img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="104" height="28" />
+      <p class="muted">The knowledge rendering engine. Built in Sweden 🇸🇪 · Runs on your machine.</p>
+    </div>
+    <div>
+      <p class="muted">Connect</p>
+      <a href="https://github.com/niclasj79/tldr-g">GitHub</a><br/>
+      <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G">Email: niclas@tldr-g.ai</a>
+    </div>
+    <div>
+      <p class="muted">Read</p>
+      <a href="../">Product</a><br/>
+      <a href="./">Organizations</a><br/>
+      <a href="../builders/">Builders</a><br/>
+      <a href="../release-check/">Release Check</a><br/>
+      <a href="../learn/">Learn</a>
+    </div>
+  </div>
+  <p class="muted small">© 2026 · Knowledge that flows without losing truth.</p>
+</footer>
+</body>
+</html>

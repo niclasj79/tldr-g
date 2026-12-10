@@ -1,0 +1,90 @@
+# Generated deterministically by tools/export_w3c.py — do not hand-edit.
+
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix tldrg: <https://tldr-g.ai/ns/core#> .
+@prefix tldrg_ont: <https://tldr-g.ai/ns/ontology/> .
+@prefix tldrg_rel: <https://tldr-g.ai/ns/relation/> .
+@prefix tldrg_type: <https://tldr-g.ai/ns/entity-type/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<https://tldr-g.ai/ns/ontology/pack/legal>
+    a skos:ConceptScheme, tldrg:DomainRelationPack ;
+    dcterms:identifier "tldr-g-pack-legal" ;
+    dcterms:title "TLDR-G Legal Relation Pack"@en ;
+    dcterms:description "Legal / statutory / regulatory domain relations, seeded from the closure test's legal-statute (real GDPR) + regulatory registers. The lean core already covered real statutory text at ~100% distinct; this pack names the deontic residue (obligation/prohibition/right/penalty/supersession) that a statute-heavy corpus benefits from."@en ;
+    tldrg:packVersion 1 ;
+    tldrg:extendsScheme <https://tldr-g.ai/ns/ontology/core> ;
+    tldrg:familyCount 5 .
+
+<https://tldr-g.ai/ns/ontology/pack/legal/grants_right>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/legal> ;
+    skos:notation "grants_right" ;
+    skos:prefLabel "grants right"@en ;
+    skos:definition "a law or authority grants, confers, or provides a right, permission, entitlement, or exemption to a party"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_authorial ;
+    skos:exactMatch tldrg_rel:grants_right ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "authorial" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:law, tldrg_type:organization ;
+    tldrg:tailType tldrg_type:organization, tldrg_type:person .
+
+<https://tldr-g.ai/ns/ontology/pack/legal/obligates>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/legal> ;
+    skos:notation "obligates" ;
+    skos:prefLabel "obligates"@en ;
+    skos:definition "a law, regulation, or clause obligates, requires, or mandates a party to act or comply"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:obligates ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:law, tldrg_type:organization ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person .
+
+<https://tldr-g.ai/ns/ontology/pack/legal/overrules_supersedes>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/legal> ;
+    skos:notation "overrules_supersedes" ;
+    skos:prefLabel "overrules supersedes"@en ;
+    skos:definition "a ruling, law, or authority overrules, repeals, amends, or supersedes another law, ruling, or provision"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_temporal ;
+    skos:exactMatch tldrg_rel:overrules_supersedes ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "temporal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:law, tldrg_type:organization ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:law .
+
+<https://tldr-g.ai/ns/ontology/pack/legal/penalizes>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/legal> ;
+    skos:notation "penalizes" ;
+    skos:prefLabel "penalizes"@en ;
+    skos:definition "a law imposes a penalty, fine, sanction, or liability for a violation or breach"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_episodic ;
+    skos:exactMatch tldrg_rel:penalizes ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "episodic" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:law, tldrg_type:organization ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person .
+
+<https://tldr-g.ai/ns/ontology/pack/legal/prohibits>
+    a skos:Concept, tldrg:RelationFamily ;
+    skos:inScheme <https://tldr-g.ai/ns/ontology/pack/legal> ;
+    skos:notation "prohibits" ;
+    skos:prefLabel "prohibits"@en ;
+    skos:definition "a law or clause prohibits, forbids, bans, or restricts an action or party"@en ;
+    skos:broader tldrg_ont:tier_semantic, tldrg_ont:sigma_causal ;
+    skos:exactMatch tldrg_rel:prohibits ;
+    tldrg:tier "semantic" ;
+    tldrg:sigmaFamily "causal" ;
+    tldrg:symmetric false ;
+    tldrg:headType tldrg_type:concept, tldrg_type:law ;
+    tldrg:tailType tldrg_type:concept, tldrg_type:organization, tldrg_type:person .

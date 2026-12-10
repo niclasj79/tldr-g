@@ -51,8 +51,10 @@ NULL.
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
+import os
 import re
 import sqlite3
 import threading
@@ -67,6 +69,7 @@ __all__ = [
     "DELETION_REASON_GUIDANCE",
     "ERASURE_SCOPE",
     "ProvenanceBackend",
+    "ReadOnlyProvenanceError",
     "actor_write_summary",
     "content_address_id",
     "deletion_origin",
@@ -553,6 +556,144 @@ def actor_write_summary(
     return summary
 
 
+# ----------------------------------------------------- read-only open
+# (`[PROVENANCE-STORE-OPEN-WRITES-ON-A-SEALED-GENERATION]`)
+#
+# A writable open of this store writes: a ``journal_mode=WAL`` flip, the
+# ``provenance_meta`` INSERT, the ``segment_sources`` backfill and the additive
+# migrations. On a sealed generation (``graph.db`` + ``provenance.db`` +
+# ``manifest.json`` in one directory) those writes change the bytes the
+# generation's manifest roots. A sealed store therefore opens read-only, the
+# provenance twin of the graph store's sealed open (`[STORAGE-OPEN-ALWAYS-WRITES]`).
+#
+# Stdlib only: this module ships in the public verification package
+# (public/allowlist.txt), which carries neither ``graph_seal`` nor
+# ``generations`` nor the storage layer, so the seal signals and the URI are
+# read here rather than imported.
+
+#: ``generations.MANIFEST_NAME`` and the keys that make a ``manifest.json`` a
+#: generation manifest (``graph_seal._GENERATION_MANIFEST_KEYS``). Restated, not
+#: imported: neither module ships in the public build.
+_GENERATION_MANIFEST_NAME = "manifest.json"
+_GENERATION_MANIFEST_KEYS = frozenset({"generation_id", "files", "table_roots"})
+
+
+class ReadOnlyProvenanceError(PermissionError):
+    """A write was attempted on a provenance store opened read-only.
+
+    A ``PermissionError``, never a ``sqlite3.Error``: the store's own
+    ``except sqlite3.Error`` handlers must not swallow the refusal.
+    """
+
+
+def _sealed_store_reasons(path: Path) -> list[str]:
+    """Every reason the provenance FILE at ``path`` must not be written.
+
+    Two signals, any one sufficient: the file is not writable at the OS level,
+    or a generation manifest sits beside it (beside the name it was opened by
+    and beside the file a symbolic link resolves to). A manifest that exists but
+    cannot be read counts as sealed (INV-2b): a check that cannot establish that
+    the store is unsealed has not established it.
+    """
+    reasons: list[str] = []
+    if not os.access(path, os.W_OK):
+        reasons.append(f"{path} is read-only at the OS level")
+    reasons.extend(_generation_manifest_reasons(path))
+    return list(dict.fromkeys(reasons))
+
+
+def _generation_manifest_reasons(path: Path) -> list[str]:
+    """Why ``path`` lies inside a sealed generation, from the manifest alone.
+
+    Needs no file at ``path``: a generation may be sealed without a provenance
+    store (``generations`` records ``provenance_omitted``), and creating one
+    there would write into the sealed directory. Reads the manifest beside the
+    name ``path`` was given by and beside the file it resolves to.
+    """
+    reasons: list[str] = []
+    directories = [path.parent]
+    resolved = path.resolve().parent
+    if os.path.normcase(resolved) != os.path.normcase(path.parent.absolute()):
+        directories.append(resolved)
+    for directory in directories:
+        manifest = directory / _GENERATION_MANIFEST_NAME
+        if not manifest.exists():
+            continue
+        try:
+            data = json.loads(manifest.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            reasons.append(
+                f"{manifest} is present beside the store but unreadable ({exc}), "
+                "so this may be a sealed generation"
+            )
+            continue
+        if not isinstance(data, dict):
+            reasons.append(
+                f"{manifest} is present beside the store but is not a JSON object, "
+                "so this may be a sealed generation"
+            )
+        elif _GENERATION_MANIFEST_KEYS <= set(data):
+            reasons.append(
+                f"the store is a sealed generation's artifact "
+                f"({manifest}, generation {data.get('generation_id')!r})"
+            )
+    return reasons
+
+
+def _read_only_uri(path: Path, *, immutable: bool) -> str:
+    """The ``mode=ro`` URI for ``path`` (``Path.as_uri()``-built, UNC-repaired).
+
+    Mirrors ``storage.connection_isolation.read_only_uri``, which the public
+    build does not ship: never a hand-built ``f"file:{path}"`` (a ``#`` or ``%``
+    in the path opens a different, empty database), and a UNC authority moves
+    into the path. ``immutable=1`` is added when the file has no live WAL: a
+    ``mode=ro`` open of a WAL-mode file with no sidecars CREATES ``-wal`` and
+    ``-shm`` beside it and leaves them after close (measured 2026-12-09, SQLite
+    3.49.1), while ``immutable=1`` reads the file without locks or sidecars.
+    """
+    uri = path.resolve().as_uri()
+    if uri.startswith("file://") and not uri.startswith("file:///"):
+        uri = "file:////" + uri[len("file://"):]
+    return f"{uri}?mode=ro" + ("&immutable=1" if immutable else "")
+
+
+def _refused_when_read_only(method: Any) -> Any:
+    """Refuse ``method`` by name, before any lock or SQL, on a read-only store."""
+
+    @functools.wraps(method)
+    def guarded(self: ProvenanceBackend, *args: Any, **kwargs: Any) -> Any:
+        self._refuse_write_if_read_only(method.__name__)
+        return method(self, *args, **kwargs)
+
+    return guarded
+
+
+#: The schema a current writable open leaves behind, per table: [(column, type,
+#: default SQL)]. Read from an in-memory store built by the same open path, so
+#: there is one schema canon. Built once, on the first read-only open.
+_REFERENCE_SCHEMA: dict[str, list[tuple[str, str, str | None]]] | None = None
+
+
+def _table_columns(
+    conn: sqlite3.Connection, schema: str
+) -> dict[str, list[tuple[str, str, str | None]]]:
+    """{table: [(column, type, default SQL)]} for every table in ``schema``."""
+    tables = [
+        row[0]
+        for row in conn.execute(
+            f"SELECT name FROM {schema}.sqlite_master WHERE type = 'table' "
+            "AND name NOT LIKE 'sqlite_%'"
+        ).fetchall()
+    ]
+    return {
+        table: [
+            (str(r[1]), str(r[2] or ""), r[4])
+            for r in conn.execute(f'PRAGMA {schema}.table_info("{table}")').fetchall()
+        ]
+        for table in tables
+    }
+
+
 class UnknownCursorError(LookupError):
     """A list cursor that names no row the caller may page from.
 
@@ -566,26 +707,216 @@ class UnknownCursorError(LookupError):
 
 
 class ProvenanceBackend:
-    """SQLite-backed provenance store (F16)."""
+    """SQLite-backed provenance store (F16).
 
-    def __init__(self, path: str | Path) -> None:
+    ``read_only=True`` (or :meth:`open_read_only`) opens an existing store
+    without changing a byte of it. A store that is SEALED -- not writable at the
+    OS level, or a sealed generation's artifact (a generation manifest beside
+    it) -- opens read-only whatever ``read_only`` says: there is no way to open
+    a sealed store writable. ``read_only=False`` (the default) is otherwise the
+    unchanged writable open.
+    """
+
+    def __init__(self, path: str | Path, *, read_only: bool = False) -> None:
         self._path = Path(path)
         self._conn: sqlite3.Connection | None = None
         self._in_batch = False
         self._write_lock = threading.RLock()
+        self._read_only, self._read_only_reasons = self._resolve_read_only(read_only)
         self._open_or_create()
+
+    @classmethod
+    def open_read_only(cls, path: str | Path) -> ProvenanceBackend:
+        """Open the existing store at ``path`` read-only (see the class doc)."""
+        return cls(path, read_only=True)
 
     # ------------------------------------------------------------------ open
 
+    def _resolve_read_only(self, requested: bool) -> tuple[bool, tuple[str, ...]]:
+        """(read-only?, why) for this open, decided before any connection."""
+        if not isinstance(requested, bool):
+            raise TypeError(f"read_only must be a bool, not {requested!r}")
+        reasons = ["opened read-only by the caller"] if requested else []
+        if str(self._path) == ":memory:":
+            if requested:
+                raise ValueError("an in-memory provenance store cannot open read-only")
+            return False, ()
+        if not self._path.exists():
+            if requested:
+                raise FileNotFoundError(
+                    f"cannot open {self._path} read-only: no such provenance store, "
+                    "and a read-only open creates nothing"
+                )
+            sealed = _generation_manifest_reasons(self._path)
+            if sealed:
+                # A sealed generation without a provenance store stays without
+                # one: the writable open would create the file (and its
+                # directory) inside the sealed generation.
+                raise ReadOnlyProvenanceError(
+                    f"refusing to create {self._path}: no provenance store exists "
+                    "there and the directory is sealed (" + "; ".join(sealed) + "). "
+                    "A sealed generation is never written in place."
+                )
+            return False, ()
+        reasons.extend(_sealed_store_reasons(self._path))
+        return bool(reasons), tuple(reasons)
+
+    @property
+    def read_only(self) -> bool:
+        """True when this store opened read-only (decided at open)."""
+        return self._read_only
+
+    @property
+    def read_only_reasons(self) -> tuple[str, ...]:
+        """Why this store is read-only; empty when it is not."""
+        return self._read_only_reasons
+
+    def _refuse_write_if_read_only(self, action: str) -> None:
+        """Raise :class:`ReadOnlyProvenanceError` naming ``action`` when read-only."""
+        if self._read_only:
+            raise ReadOnlyProvenanceError(
+                f"refusing {action}: this provenance store is open read-only ("
+                + "; ".join(self._read_only_reasons)
+                + "). A sealed store is never written in place; write to an "
+                "unsealed copy instead."
+            )
+
+    def _read_only_target(self) -> tuple[str, bool]:
+        """(URI, live WAL?) for the read-only connection.
+
+        No ``-wal``, or an empty one: ``immutable=1`` (no lock, no sidecar, the
+        main file is the whole store). A non-empty ``-wal`` beside a ``-shm``: a
+        live writer's store, read with plain ``mode=ro`` so its committed WAL
+        frames are seen (``immutable=1`` would read it stale). A non-empty
+        ``-wal`` without a ``-shm`` has no safe read: ``mode=ro`` would create
+        the ``-shm`` and ``immutable=1`` would skip the WAL's committed rows, so
+        it is refused (INV-2), never read stale.
+        """
+        # The sidecars of the file the URI opens: SQLite keeps them beside the
+        # resolved file, never beside a symbolic link's own name.
+        real = self._path.resolve()
+        wal = real.with_name(real.name + "-wal")
+        shm = real.with_name(real.name + "-shm")
+        live_wal = wal.exists() and wal.stat().st_size > 0
+        if live_wal and not shm.exists():
+            raise sqlite3.OperationalError(
+                f"cannot open {self._path} read-only: {real} has a non-empty {wal.name} "
+                f"but no {shm.name}, so a read-only open would either create the "
+                "shared-memory file or read the store without its committed WAL "
+                "rows. Open it once writable to checkpoint (if it is not sealed), "
+                "or restore its sidecars."
+            )
+        return _read_only_uri(self._path, immutable=not live_wal), live_wal
+
     def _open_or_create(self) -> None:
-        self._path.parent.mkdir(parents=True, exist_ok=True)
-        self._conn = sqlite3.connect(str(self._path), check_same_thread=False)
+        live_wal = False
+        if self._read_only:
+            # No mkdir, no journal pragma, no schema or migration statement:
+            # a read-only open changes nothing (see ``_read_only_target``).
+            target, live_wal = self._read_only_target()
+        else:
+            if str(self._path) != ":memory:":
+                self._path.parent.mkdir(parents=True, exist_ok=True)
+            target = str(self._path)
+        self._conn = sqlite3.connect(
+            target, uri=self._read_only, check_same_thread=False
+        )
         self._conn.row_factory = sqlite3.Row
+        if self._read_only:
+            try:
+                self._shadow_missing_schema()
+                if live_wal:
+                    self._conn.execute("PRAGMA query_only=ON")
+            except BaseException:
+                self._conn.close()
+                self._conn = None
+                raise
+            return
         # WAL mode so concurrent readers don't block writers (see plan G8)
         self._conn.execute("PRAGMA journal_mode=WAL")
         self._conn.execute("PRAGMA foreign_keys=ON")
         self._init_schema()
         self._migrate_schema()
+
+    @staticmethod
+    def _reference_schema() -> dict[str, list[tuple[str, str, str | None]]]:
+        """The tables + columns a current writable open creates (built once)."""
+        global _REFERENCE_SCHEMA
+        if _REFERENCE_SCHEMA is None:
+            reference = ProvenanceBackend(":memory:")
+            try:
+                assert reference._conn is not None
+                _REFERENCE_SCHEMA = _table_columns(reference._conn, "main")
+            finally:
+                reference.close()
+        return _REFERENCE_SCHEMA
+
+    def _shadow_missing_schema(self) -> None:
+        """Let the reads run on an older store without migrating it.
+
+        A writable open migrates an older store in place (adds tables and
+        columns, backfills ``segment_sources``); a read-only open cannot. Each
+        table or column the current schema has and the file lacks is supplied
+        by a connection-private TEMP object instead -- ``temp_store=MEMORY``, so
+        it lives in this process's memory and never touches the file or its
+        directory. SQLite resolves an unqualified name in ``temp`` before
+        ``main``, so the reads see:
+
+        * a missing table as an empty one (an older store has no such rows),
+          except ``segment_sources``, which is a view over ``source_segments``
+          -- exactly the rows the migration's backfill would have written;
+        * a table missing columns as a view of it with each absent column at
+          the default the migration would have given it.
+
+        A file holding none of the store's tables is not a provenance store and
+        is refused (INV-2) rather than read as an empty one.
+        """
+        assert self._conn is not None
+        reference = self._reference_schema()
+        present = _table_columns(self._conn, "main")
+        if not set(reference) & set(present):
+            raise sqlite3.DatabaseError(
+                f"{self._path} holds none of the provenance store's tables "
+                f"({', '.join(sorted(reference))}); it is not a provenance store"
+            )
+        statements: list[str] = []
+        for table, columns in reference.items():
+            if table in present:
+                have = {name for name, _type, _default in present[table]}
+                if all(name in have for name, _type, _default in columns):
+                    continue
+                selected = ", ".join(
+                    f'"{name}"' if name in have else f'{default or "NULL"} AS "{name}"'
+                    for name, _type, default in columns
+                )
+                # A view has no rowid, and the reads page ``answers`` by it
+                # (``list_answers``): carry the table's own rowid through.
+                without_rowid = self._conn.execute(
+                    "SELECT sql LIKE '%WITHOUT ROWID%' FROM main.sqlite_master "
+                    "WHERE type = 'table' AND name = ?",
+                    (table,),
+                ).fetchone()[0]
+                if not without_rowid:
+                    selected = f"rowid AS rowid, {selected}"
+                statements.append(
+                    f'CREATE TEMP VIEW "{table}" AS SELECT {selected} FROM main."{table}"'
+                )
+            elif table == "segment_sources" and "source_segments" in present:
+                statements.append(
+                    'CREATE TEMP VIEW "segment_sources" AS '
+                    'SELECT segment_id, source_id FROM main."source_segments"'
+                )
+            else:
+                body = ", ".join(
+                    f'"{name}" {type_}'.rstrip()
+                    + (f" DEFAULT {default}" if default is not None else "")
+                    for name, type_, default in columns
+                )
+                statements.append(f'CREATE TEMP TABLE "{table}" ({body})')
+        if statements:
+            self._conn.execute("PRAGMA temp_store=MEMORY")
+            for statement in statements:
+                self._conn.execute(statement)
 
     def _init_schema(self) -> None:
         assert self._conn is not None
@@ -735,6 +1066,12 @@ class ProvenanceBackend:
                 key   TEXT PRIMARY KEY,
                 value TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS answer_render_state (
+                answer_id   TEXT PRIMARY KEY REFERENCES answers(answer_id),
+                state_json  TEXT NOT NULL DEFAULT '{}',
+                recorded_at TEXT NOT NULL
+            );
             """
         )
         self._conn.execute(
@@ -796,10 +1133,20 @@ class ProvenanceBackend:
         # v0.2.0 store gains the table on its next open with no data loss and no
         # version branch -- the same shape every other migration here uses.
         ensure_write_actor_schema(self._conn)
+        self._conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS answer_render_state (
+                answer_id   TEXT PRIMARY KEY REFERENCES answers(answer_id),
+                state_json  TEXT NOT NULL DEFAULT '{}',
+                recorded_at TEXT NOT NULL
+            )
+            """
+        )
         self._conn.commit()
 
     # ------------------------------------------------------------ ingestion
 
+    @_refused_when_read_only
     def upsert_source(
         self,
         source_id: str,
@@ -830,6 +1177,7 @@ class ProvenanceBackend:
         if not self._in_batch:
             self._conn.commit()
 
+    @_refused_when_read_only
     def upsert_segment(
         self,
         segment_id: str,
@@ -879,6 +1227,7 @@ class ProvenanceBackend:
         if not self._in_batch:
             self._conn.commit()
 
+    @_refused_when_read_only
     def write_mentions(self, source_id: str, mentions: list[Any]) -> int:
         """Write one raw-anchored mention batch through the canonical invariant."""
 
@@ -925,6 +1274,7 @@ class ProvenanceBackend:
 
         return surfaces_for_entity(self, normalized_id)
 
+    @_refused_when_read_only
     def upsert_resolution_overlay(self, source_id: str, resolution_map: str) -> None:
         """Store the reversible resolution overlay for a source. Idempotent on
         `source_id`. `resolution_map` is the JSON produced by
@@ -956,6 +1306,7 @@ class ProvenanceBackend:
 
     # ----------------------------------------------------------------- query
 
+    @_refused_when_read_only
     def record_answer(
         self,
         answer_id: str,
@@ -1011,6 +1362,7 @@ class ProvenanceBackend:
         if not self._in_batch:
             self._conn.commit()
 
+    @_refused_when_read_only
     def record_response_text(self, answer_id: str, response_text: str) -> bool:
         """Attach the model's generated answer to an already-recorded answer.
 
@@ -1030,6 +1382,7 @@ class ProvenanceBackend:
             self._conn.commit()
         return cur.rowcount > 0
 
+    @_refused_when_read_only
     def record_citations(
         self,
         answer_id: str,
@@ -1055,6 +1408,51 @@ class ProvenanceBackend:
         )
         if not self._in_batch:
             self._conn.commit()
+
+    @_refused_when_read_only
+    def record_render_state(
+        self,
+        answer_id: str,
+        state: Mapping[str, Any],
+    ) -> None:
+        """Persist render-exact snapshot state for Turn-2 Expand and Output Verifier.
+
+        Stores Turn-1 context bytes, shown hashes, render-graph fates, rendered
+        spans, rung kinds, and handle_map keyed by ``answer_id``.
+        """
+        assert self._conn is not None
+        now = datetime.now(timezone.utc).isoformat()
+        encoded = json.dumps(dict(state), ensure_ascii=False, sort_keys=True)
+        with self._write_lock:
+            self._conn.execute(
+                """
+                INSERT INTO answer_render_state (answer_id, state_json, recorded_at)
+                VALUES (?, ?, ?)
+                ON CONFLICT(answer_id) DO UPDATE SET
+                    state_json  = excluded.state_json,
+                    recorded_at = excluded.recorded_at
+                """,
+                (answer_id, encoded, now),
+            )
+            if not self._in_batch:
+                self._conn.commit()
+
+    def get_render_state(self, answer_id: str) -> dict[str, Any] | None:
+        """Return persisted render state for ``answer_id``, or None when absent."""
+        assert self._conn is not None
+        with self._write_lock:
+            row = self._conn.execute(
+                "SELECT state_json FROM answer_render_state WHERE answer_id = ?",
+                (answer_id,),
+            ).fetchone()
+        if row is None:
+            return None
+        loaded = json.loads(row[0] or "{}")
+        if not isinstance(loaded, dict):
+            raise ValueError(
+                f"corrupt answer_render_state for {answer_id!r}: expected JSON object"
+            )
+        return loaded
 
     # ------------------------------------------------- response-graph sidecar
 
@@ -1106,6 +1504,7 @@ class ProvenanceBackend:
                 return True
         return False
 
+    @_refused_when_read_only
     def record_verification_sidecar(
         self,
         answer_id: str,
@@ -1180,6 +1579,7 @@ class ProvenanceBackend:
                     self._in_batch = was_in_batch
                 return True
 
+    @_refused_when_read_only
     def record_verification_run(
         self,
         answer_id: str,
@@ -1248,6 +1648,7 @@ class ProvenanceBackend:
             "verified_at": row[6],
         }
 
+    @_refused_when_read_only
     def record_claim_verdicts(
         self,
         answer_id: str,
@@ -1375,6 +1776,7 @@ class ProvenanceBackend:
             out.setdefault(row["strategy"], {})[row["verdict"]] = int(row["n"])
         return out
 
+    @_refused_when_read_only
     def delete_claim_verdicts(self, answer_id: str) -> int:
         """Drop one answer's sidecar. Returns the number of claim rows removed."""
         assert self._conn is not None
@@ -1492,9 +1894,14 @@ class ProvenanceBackend:
             affected = sorted(set(answer_segments) | {a for a, _ in claim_segments})
             for start in range(0, len(affected), 500):
                 chunk = affected[start:start + 500]
+                placeholders = ",".join("?" for _ in chunk)
                 self._conn.execute(
-                    "UPDATE answer_removal_marks SET claim_text = NULL "
-                    f"WHERE answer_id IN ({','.join('?' for _ in chunk)})",
+                    f"UPDATE answer_removal_marks SET claim_text = NULL "
+                    f"WHERE answer_id IN ({placeholders})",
+                    chunk,
+                )
+                self._conn.execute(
+                    f"DELETE FROM answer_render_state WHERE answer_id IN ({placeholders})",
                     chunk,
                 )
 
@@ -2152,6 +2559,7 @@ class ProvenanceBackend:
         ).fetchone()
         return row is not None
 
+    @_refused_when_read_only
     def delete_source_cascade(self, source_id: str, *, reason: str) -> dict[str, Any]:
         """Delete a source and only the final-owner segments it owns.
 
@@ -2276,6 +2684,7 @@ class ProvenanceBackend:
                     self.rollback_batch()
                 raise
 
+    @_refused_when_read_only
     def delete_asset_cascade(
         self,
         source_id: str,
@@ -2416,6 +2825,7 @@ class ProvenanceBackend:
 
     # ------------------------------------------------------- transactions
 
+    @_refused_when_read_only
     def begin_batch(self) -> None:
         """Enter batch mode. All subsequent writes are deferred until commit_batch."""
         assert self._conn is not None
@@ -2453,37 +2863,46 @@ class ProvenanceBackend:
 
     # ---------------------------------------------------------- management
 
+    @_refused_when_read_only
     def clear_all(self) -> None:
         """Delete all rows from all tables. Used by tp_vrg_clear.
 
-        Preserves the schema and the schema_version. Not transactional —
-        call outside batch mode.
+        Preserves schema and metadata. All deletions commit or roll back
+        together, with foreign keys enforced. An existing batch is committed
+        first, retaining the management operation's batch-ending behavior.
         """
         assert self._conn is not None
         with self._write_lock:
             was_in_batch = self._in_batch
             if was_in_batch:
                 self.commit_batch()
-            self._conn.executescript(
-                """
-                DELETE FROM answer_claim_evidence;
-                DELETE FROM answer_claims;
-                DELETE FROM answer_verification_runs;
-                DELETE FROM answer_citations;
-                DELETE FROM answers;
-                DELETE FROM mention_ledger;
-                DELETE FROM source_segments;
-                DELETE FROM sources;
-                """
-            )
-            # The marks are keyed by answer; with every answer gone they mark
-            # nothing. The table exists only once a delete has marked something.
-            if self._conn.execute(
-                "SELECT 1 FROM sqlite_master WHERE type = 'table' "
-                "AND name = 'answer_removal_marks'"
-            ).fetchone() is not None:
-                self._conn.execute("DELETE FROM answer_removal_marks")
-            self._conn.commit()
+            self._conn.execute("PRAGMA foreign_keys=ON")
+            if self._conn.execute("PRAGMA foreign_keys").fetchone()[0] != 1:
+                raise sqlite3.IntegrityError("clear_all requires foreign_keys=ON")
+            with self._conn:
+                # executescript would commit before running the deletes. Use
+                # individual statements in one explicit transaction instead.
+                self._conn.execute("BEGIN")
+                present = {
+                    row[0] for row in self._conn.execute(
+                        "SELECT name FROM sqlite_master WHERE type = 'table'"
+                    )
+                }
+                # Children precede parents, including logical relationships
+                # without SQL FKs (evidence/citations -> segments, claims ->
+                # answers). Mentions also bind segment text through triggers.
+                for table in (
+                    "answer_claim_evidence", "answer_claims",
+                    "answer_verification_runs", "answer_citations",
+                    "answer_render_state", "answer_removal_marks", "answers",
+                    "mention_ledger", "source_resolution_overlay",
+                    "segment_sources", "write_actor_events",
+                    "source_segments", "sources",
+                ):
+                    # Removal marks are lazy; the public SDK omits mentions.
+                    if table in {"answer_removal_marks", "mention_ledger"} and table not in present:
+                        continue
+                    self._conn.execute(f"DELETE FROM {table}")
 
     def close(self) -> None:
         """Close the underlying SQLite connection. Idempotent."""

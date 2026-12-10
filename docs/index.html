@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>TLDR-G — answers you can check</title>
-<meta name="description" content="Ask questions of your own documents. Every answer shows the passages it used, where a later decision replaced an earlier one, and a signed receipt anyone can verify offline. Runs on your machine." />
+<meta name="description" content="The knowledge rendering engine, for documents that have to be right. Every answer shows the passages it used, where a later decision replaced an earlier one, and a signed receipt anyone can verify offline. Runs on your own hardware." />
 <link rel="stylesheet" href="style.css" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <meta property="og:type" content="website" />
@@ -28,9 +28,10 @@
   <div class="wrap">
     <a class="brand" href="./"><img class="lockup" src="brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
     <nav>
-      <a href="#watch">Watch</a>
-      <a href="#how">How it works</a>
-      <a href="#install">Get it</a>
+      <a href="./">Product</a>
+      <a href="organizations/">Organizations</a>
+      <a href="builders/">Builders</a>
+      <a href="release-check/">Release Check</a>
       <a href="learn/">Learn</a>
       <a class="ghost" href="https://github.com/niclasj79/tldr-g">GitHub</a>
     </nav>
@@ -38,27 +39,38 @@
 </header>
 
 <main>
-  <!-- The landing page describes ONE complete product generation for a first-time visitor:
-       answers you can check (founder direction 2026-11-19, "a working bicycle, not half a car").
-       What comes next lives in the release notes, not here. Rider: an evaluator with one
-       sensitive-document workflow in mind. -->
+  <!-- The landing page speaks to the person who answers for a body of documents (records,
+       quality, compliance, knowledge owners): the engine first, the free desktop app as the way
+       to try it (CMO pass, founder "all leans" 2026-12-10). The h1 is pinned by
+       tests/test_site_og_card.py and drawn into og.png: change both together. -->
   <div class="hero-band">
   <section class="hero wrap">
-    <p class="eyebrow">Ask your own documents</p>
+    <p class="eyebrow">The knowledge rendering engine</p>
     <h1>Answers you can check.</h1>
     <p class="lede">
-      TLDR-G answers questions from your documents and <em>shows its work</em>: the passages each
-      answer used, the later decision that replaced an earlier one, and a signed receipt anyone can
-      verify offline. It runs on your machine.
+      For people who answer for documents that have to be right: contracts, specifications,
+      policies, decisions. TLDR-G shows the passages each answer used, shows when a later document
+      replaced one, and <em>signs a receipt</em> anyone can verify offline. It runs on your
+      own hardware.
     </p>
     <p class="tagline">Know what matters. See what changed. Prove why.</p>
     <div class="cta">
       <a class="btn" href="#watch">Watch the 3-minute demo</a>
-      <a class="btn ghost" href="#install">Download free (Windows)</a>
+      <a class="btn ghost" href="#install">Try it free on your machine</a>
     </div>
-    <p class="fineprint">Free · Windows 10/11 · Runs on your machine · Local or cloud model, your choice</p>
+    <p class="fineprint">Free desktop app for Windows · Your documents stay on your hardware · Local or cloud model, your choice</p>
   </section>
   </div>
+
+  <section id="problem" class="wrap band">
+    <h2>The right document. The wrong decision.</h2>
+    <p>
+      Finding a document that looks like the question is easy. The hard part is knowing which one
+      decides it. An AI assistant can quote last year's decision perfectly, and nobody can show
+      afterwards what it was given.
+    </p>
+    <p>TLDR-G gives you the answer and three ways to check it.</p>
+  </section>
 
   <!-- The demo film (draft 5, 2026-11-18). Self-hosted on purpose: no third-party player,
        no cookies, no consent banner on a page about evidence staying where it belongs.
@@ -72,16 +84,6 @@
       <source src="video/tldr-g-demo-film.mp4" type="video/mp4" />
       Your browser can't play this video. <a href="video/tldr-g-demo-film.mp4">Download it (MP4, 19 MB)</a>.
     </video>
-  </section>
-
-  <section id="problem" class="wrap band">
-    <h2>The right document. The wrong decision.</h2>
-    <p>
-      Finding a document that looks like the question is easy. The hard part is knowing which one
-      decides it. A model can quote yesterday's decision perfectly, and you have nothing to show
-      what it was given.
-    </p>
-    <p>TLDR-G gives you the answer and three ways to check it.</p>
   </section>
 
   <!-- Band image: macro graph zoom-out mood artwork. -->
@@ -132,19 +134,39 @@
         <figcaption class="fineprint">VALID: nothing changed since it was signed.</figcaption>
       </figure>
       <figure>
-        <img src="receipt-invalid.png" loading="lazy" alt="The offline verifier showing INVALID after one character of the question was changed." />
-        <figcaption class="fineprint">INVALID: one character changed, and the check fails.</figcaption>
+        <img src="receipt-invalid.png" loading="lazy" alt="The offline verifier showing INVALID after one word of the question was changed." />
+        <figcaption class="fineprint">INVALID: one word changed, and the check fails.</figcaption>
       </figure>
+    </div>
+  </section>
+
+  <section id="edges" class="wrap band">
+    <h2>Where do you start?</h2>
+    <hr class="strata-divider" />
+    <div class="grid">
+      <div class="card">
+        <h3>I answer for documents that must be right</h3>
+        <p>Start with a fixed-fee audit of one document set: what is out of date, what conflicts,
+        and the recommended fix for each. Then a pilot, then a server of your own.</p>
+        <p><a class="btn small" href="organizations/">For organizations</a></p>
+      </div>
+      <div class="card">
+        <h3>I build AI systems and agents</h3>
+        <p>Plug the free engine into your own agent, and see how we ship with a team of AI coding
+        agents under gates they cannot talk their way past.</p>
+        <p><a class="btn small ghost" href="builders/">For builders</a></p>
+      </div>
     </div>
   </section>
 
   <section id="yours" class="wrap">
     <div class="split">
       <div>
-        <h2>Try it on one workflow of your own</h2>
+        <h2>Try it free on one document set</h2>
         <p>
           Bring one set of documents you need to get right: contracts, engineering specifications,
-          policies, a case file. TLDR-G is a desktop app for you and your documents.
+          policies, a case file. The free desktop app is the quickest way to see the engine work on
+          your own material.
         </p>
         <p>
           It runs on your hardware, and the app shows on every page where your evidence is sent.
@@ -200,11 +222,14 @@
     <div>
       <p class="muted">Connect</p>
       <a href="https://github.com/niclasj79/tldr-g">GitHub</a><br/>
-      <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G">Email — niclas@tldr-g.ai</a>
+      <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G">Email: niclas@tldr-g.ai</a>
     </div>
     <div>
       <p class="muted">Read</p>
+      <a href="organizations/">Organizations</a><br/>
+      <a href="builders/">Builders</a><br/>
       <a href="learn/">Learn</a><br/>
+      <a href="release-check/">Release Check</a><br/>
       <a href="https://github.com/niclasj79/tldr-g/releases">Release notes</a>
     </div>
   </div>

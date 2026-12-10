@@ -56,6 +56,14 @@ from tp_vrg.data_dir import get_data_dir
 logger = logging.getLogger(__name__)
 
 ATTESTATION_VERSION = 1
+RENDER_BASES: tuple[str, ...] = ("verbatim", "authorial", "derived", "aggregated")
+_SPLICE_MARKERS: tuple[str, ...] = (
+    "[…]",
+    "[...]",
+    "[LOD:",
+    "[preceding context]",
+    "[following context]",
+)
 PAYLOAD_TYPES = (
     "portable_artifact",
     "render_trace",
@@ -537,20 +545,107 @@ RESOLUTION_DISCLOSURE = (
 )
 
 
-def citation_is_verbatim(citation: dict[str, Any]) -> bool:
-    """Whether a cited segment's stored text is verbatim source text.
+def span_is_verbatim(span: str | None, seq0_text: str | None) -> bool:
+    """Return True iff ``span`` is a byte-exact contiguous substring of ``seq0_text``.
 
-    The coref-verbatim-contamination fix: a cited chunk segment may be a
-    RESOLVED rendering (coref / defined-term resolution applied), not verbatim
-    source text, and a signed trace must never imply otherwise -- the verbatim
-    document is each source's seq=0 segment, content_hash is over the verbatim
-    bytes, and the reversible overlay records every substitution. A segment's
-    text is verbatim UNLESS it is a chunk (seq>0) of a source whose resolution
-    overlay is present. ``citation`` is a ``get_citations_for_answer`` row.
+    Compressed splices without ``[…]`` span-splitting, ``[LOD: ...]`` headers,
+    multi-span fragments containing ``[…]``, and derived glue never satisfy
+    byte-exact containment against the ``seq=0`` source text.
     """
+    if not isinstance(span, str) or not span.strip():
+        return False
+    if any(marker in span for marker in _SPLICE_MARKERS):
+        return False
+    if not isinstance(seq0_text, str) or not seq0_text:
+        return False
+    return span in seq0_text
+
+
+def classify_citation_basis(
+    citation: dict[str, Any],
+    *,
+    is_verbatim: bool | None = None,
+) -> str:
+    """Return the typed render basis for a citation or block dict.
+
+    Closed vocabulary: ``"verbatim" | "authorial" | "derived" | "aggregated"``.
+    Never emits ``"verbatim"`` when verbatim verification fails.
+    """
+    raw_basis = citation.get("basis")
+    if isinstance(raw_basis, str):
+        candidate = raw_basis.strip()
+        if candidate in RENDER_BASES:
+            if candidate == "verbatim" and is_verbatim is False:
+                return "derived"
+            return candidate
+    verbatim = citation_is_verbatim(citation) if is_verbatim is None else bool(is_verbatim)
+    return "verbatim" if verbatim else "derived"
+
+
+def citation_is_verbatim(
+    citation: dict[str, Any],
+    *,
+    check_snippet: bool = True,
+) -> bool:
+    """Whether a cited segment's rendered/stored text is verbatim source text.
+
+    A segment is verbatim ONLY when:
+    - explicit ``basis`` (if supplied) is ``"verbatim"`` (not authorial/derived/aggregated),
+    - no splice/compression flags or splice/LOD markers appear in its text or snippet,
+    - it is not a resolved ``seq>0`` overlay chunk, and
+    - any rendered span / ``evidence_snippet`` checked against ``seq=0`` (or stored text)
+      satisfies byte-exact contiguous containment (no unsplitted compressed splices).
+    """
+    raw_basis = citation.get("basis")
+    if isinstance(raw_basis, str) and raw_basis.strip() and raw_basis.strip() != "verbatim":
+        return False
+    raw_rung = citation.get("rung_kind")
+    if isinstance(raw_rung, str) and raw_rung.strip() in (
+        "claim_glue",
+        "locator_stub",
+        "edge_statement",
+        "pointer",
+        "authorial",
+        "aggregated",
+        "proposition",
+    ):
+        return False
+    if any(
+        bool(citation.get(flag))
+        for flag in ("compressed", "is_spliced", "spliced", "is_derived", "derived")
+    ):
+        return False
     seq = citation.get("seq")
     has_overlay = bool(citation.get("has_overlay"))
-    return not (has_overlay and seq is not None and seq > 0)
+    if has_overlay and seq is not None and seq > 0:
+        return False
+    stored_text = citation.get("text")
+    if isinstance(stored_text, str) and any(marker in stored_text for marker in _SPLICE_MARKERS):
+        return False
+
+    seq0_text = citation.get("seq0_text")
+    rendered_text = citation.get("rendered_text")
+    if isinstance(rendered_text, str) and rendered_text.strip():
+        reference = seq0_text if isinstance(seq0_text, str) else (
+            stored_text if isinstance(stored_text, str) and (seq == 0 or seq is None) else stored_text
+        )
+        if not isinstance(reference, str):
+            return False
+        return span_is_verbatim(rendered_text, reference)
+
+    snippet = citation.get("evidence_snippet")
+    if isinstance(snippet, str):
+        if any(marker in snippet for marker in _SPLICE_MARKERS):
+            return False
+        if check_snippet and snippet.strip():
+            reference = seq0_text if isinstance(seq0_text, str) else (
+                stored_text if isinstance(stored_text, str) else None
+            )
+            if isinstance(reference, str):
+                return span_is_verbatim(snippet, reference)
+    if check_snippet and isinstance(seq0_text, str) and isinstance(stored_text, str) and stored_text.strip():
+        return span_is_verbatim(stored_text, seq0_text)
+    return True
 
 
 def provenance_coverage(citations: list[dict[str, Any]]) -> str:
@@ -607,7 +702,7 @@ def build_render_trace(answer_id: str, provenance) -> dict[str, Any]:
     citations_out: list[dict[str, Any]] = []
     any_resolved = False
     for c in citations:
-        is_verbatim = citation_is_verbatim(c)
+        is_verbatim = citation_is_verbatim(c, check_snippet=False)
         if not is_verbatim:
             any_resolved = True
         citations_out.append(
