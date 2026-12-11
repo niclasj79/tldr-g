@@ -7,6 +7,21 @@
 <meta name="description" content="Guides for TLDR-G: the demo, installing and running the engine, connecting your AI tools over MCP, and checking a signed receipt yourself." />
 <link rel="stylesheet" href="../style.css" />
 <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+<style>
+  /* page-local: the graphics-to-knowledge mapping and the manifesto band */
+  .mapping{width:100%; border-collapse:collapse; margin:28px 0 8px; font-size:1rem}
+  .mapping th{font-family:"IBM Plex Mono","Geist Mono",ui-monospace,monospace; font-size:.72rem; font-weight:500;
+    letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:left; padding:0 16px 12px 0}
+  .mapping td{padding:16px 16px 16px 0; border-top:1px solid var(--line); vertical-align:top}
+  .mapping td:first-child{color:var(--signal-teal); width:30%}
+  .mapping td:nth-child(2){color:var(--muted); width:4%}
+  .mapping .tag{margin:0 0 0 8px; vertical-align:middle}
+  .manifesto{text-align:center; padding:96px 0}
+  .manifesto p.big{font-size:clamp(2rem,6vw,3.6rem); line-height:1.05; letter-spacing:-.02em; margin:0 auto; max-width:none}
+  .manifesto p.sub{color:var(--muted); margin:20px auto 0}
+  .ideas-title{font-size:clamp(2rem,5vw,3.2rem); line-height:1.05; letter-spacing:-.02em; max-width:14ch}
+  p .tag{margin:0 0 0 6px; vertical-align:middle}
+</style>
 </head>
 <body>
 <header class="nav">
@@ -31,6 +46,7 @@
     <div class="cta">
       <a class="btn" href="https://github.com/niclasj79/tldr-g">TLDR-G on GitHub</a>
       <a class="btn ghost" href="../#watch">Watch the demo</a>
+      <a class="btn ghost" href="#ideas">The ideas behind it</a>
     </div>
   </section>
 
@@ -155,6 +171,120 @@
     </div>
     <p class="fineprint">Access control (RBAC, tenant isolation) is a design target for the
     server tier, not in the desktop app.</p>
+  </section>
+  <!-- IDEAS (published 2026-12-11, founder: "Ideas should be a section inside Learn"). The back
+       register: ideas framed as ideas. No line may say the product does something it does not
+       ship: variable resolution is the v0.4 direction. "Rendering" carries two senses and the
+       section says so. Copy note: docs/gtm/website/ideas-page-copy.md. -->
+  <section id="ideas" class="wrap ideas-hero">
+    <p class="eyebrow">Ideas</p>
+    <h2 class="ideas-title">Memory stores. Rendering decides.</h2>
+    <p class="lede">
+          A game engine never draws the whole world. It draws what the camera sees, in the detail
+          the moment needs, inside a fixed budget. TLDR-G began as that idea, carried from
+          computer graphics to knowledge.
+        </p>
+    <figure class="figure" style="margin-top:40px">
+      <img src="../brand/tldr-g-viewport.webp" width="2352" height="1008" alt="A lens picking out one lit cluster from a large, dim field of knowledge" />
+    </figure>
+  </section>
+
+  <section class="wrap">
+    <h2>From graphics rendering to knowledge rendering</h2>
+    <p>
+      A renderer answers one question many times a second: of everything in the scene, what does
+      this view need? Put a question in the camera's place and the problem is the same one an AI
+      faces with your documents.
+    </p>
+    <table class="mapping">
+      <tr><th>In a game engine</th><th></th><th>In TLDR-G</th></tr>
+      <tr><td>The camera</td><td>→</td><td>The question. It decides the view.</td></tr>
+      <tr><td>What is in view</td><td>→</td><td>What is relevant to that question.</td></tr>
+      <tr><td>What is hidden behind something nearer</td><td>→</td><td>A document a later edition replaced.</td></tr>
+      <tr><td>The frame budget</td><td>→</td><td>The token budget. A ceiling, never a target.</td></tr>
+      <tr><td>Level of detail</td><td>→</td><td>How much of each source the model reads, set by the question.<span class="tag tag-design">v0.4 / DESIGN</span></td></tr>
+      <tr><td>The rendered frame</td><td>→</td><td>The context the model reads, with the source of every line.</td></tr>
+    </table>
+    <p class="muted small">
+      "Rendering" means two things on this page: drawing a picture, and choosing and composing the
+      context a model reads. The second is what TLDR-G does; the first is where the idea comes from.
+      What ships today is on the <a href="../">Product</a> page.
+    </p>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+          <h2>Ten years of mapping knowledge by hand</h2>
+          <p>
+            Before TLDR-G, its founder Niclas Johansson mapped knowledge for a living. From 2016 he
+            charted Sweden's XR industry through Immersivt, the VR and AR portal he runs, and drew a map of
+            the Swedish XR ecosystem on commission from the Swedish public sector. Before that he worked at Memoto,
+            whose camera took a photo every 30 seconds, and the hard part was deciding which ones mattered.
+          </p>
+          <p>
+            Each time the work was the same: take more than anyone can read, keep how it connects,
+            and show each reader the part they need. TLDR-G is that work, made into an engine.
+          </p>
+      <figure class="figure" style="margin-top:32px">
+        <img src="../brand/tldr-g-strata.webp" width="2352" height="1008" loading="lazy" alt="Knowledge in strata, from sharp detail at the top to latent context at the bottom" />
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <div class="grid">
+      <div class="card">
+        <h3>The name is the idea</h3>
+        <p>TL;DR: the shortest version that still says what matters. TLDR-G aims to give each
+        question the shortest view of your knowledge that is still sufficient. "Sufficient" is the
+        hard word, and the whole engine is built around it.</p>
+      </div>
+      <div class="card">
+        <h3>From findable to renderable</h3>
+        <p>The internet made information findable. Language models made it generable. The next
+        step makes it renderable as knowledge: composed for the question, with its sources, its
+        structure and its history kept.</p>
+      </div>
+      <div class="card">
+        <h3>Fire and water</h3>
+        <p>In the lab the engine trains under fire: small budgets, no model to lean on. In
+        production it uses the best tools available, with that tested floor beneath it. At answer
+        time it is water: the answer takes the shape of the question.</p>
+      </div>
+      <div class="card">
+        <h3>Two engines, one template</h3>
+        <p>The engine renders knowledge. The factory that builds it renders work: each night it
+        picks what fits the budget from the backlog, runs it through the same gates, and records
+        what it left out. The company runs on its own idea. <a href="../builders/">See the method</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2>Where the idea goes next</h2>
+      <p>
+        <strong>Detail set by the question.</strong> Level of detail is the half of the graphics
+        idea still to come. In v0.4, planned for early 2027, each source is meant to arrive at the
+        resolution the question needs: in full where it decides the answer, summarized at the edge.
+        <span class="tag tag-design">v0.4 / DESIGN</span>
+      </p>
+      <p>
+        <strong>Knowledge rendered together, kept apart.</strong> On the longer horizon,
+        organizations render answers across each other's knowledge without pooling it, each keeping
+        its own documents and its own proof.
+        <span class="tag tag-design">LONGER HORIZON</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="manifesto wrap">
+    <p class="big">Render, don't just retrieve.</p>
+    <p class="sub">The essays behind these ideas are on Substack.</p>
+    <div class="cta" style="justify-content:center">
+      <a class="btn" href="https://niclasj.substack.com/">Read the essays</a>
+      <a class="btn ghost" href="../">See what ships today</a>
+    </div>
   </section>
 </main>
 

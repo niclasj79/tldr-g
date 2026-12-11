@@ -59,6 +59,9 @@ h2{font-size:clamp(1.5rem,3vw,2.1rem); margin:0 0 18px; letter-spacing:-.01em}
 h3{font-size:1.1rem; margin:0 0 8px}
 p{max-width:720px}
 .claim{border-left:3px solid var(--accent); padding-left:16px}
+section.wrap.thesis{padding-top:40px; padding-bottom:40px}
+.thesis .claim{font-size:clamp(1.2rem,2.4vw,1.5rem); line-height:1.4; max-width:860px; margin:0}
+.thesis .claim a{font-size:1rem; white-space:nowrap}
 .pending{color:#d29922; font-size:.82em; font-weight:600}
 
 /* grid + cards */
