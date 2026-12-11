@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>TLDR-G — answers you can check</title>
+<title>TLDR-G, the knowledge rendering engine: answers you can check</title>
 <meta name="description" content="The knowledge rendering engine, for documents that have to be right. Every answer shows the passages it used, where a later decision replaced an earlier one, and a signed receipt anyone can verify offline. Runs on your own hardware." />
+<link rel="canonical" href="https://tldr-g.ai/" />
 <link rel="stylesheet" href="style.css" />
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <meta property="og:type" content="website" />
@@ -83,7 +84,7 @@
        The subtitles are burned into the picture. -->
   <section id="watch" class="wrap">
     <h2>See it in three minutes</h2>
-    <p>Three questions about a made-up lender's documents. With each answer, one thing you can
+    <p>Three questions about a sample lender's documents (fictional). With each answer, one thing you can
     check: the sources it used, whether the decision still holds, and a signed receipt.</p>
     <video class="film" controls preload="metadata" playsinline width="1920" height="1080"
            poster="video/tldr-g-demo-film-poster.jpg">
@@ -122,7 +123,7 @@
         <h3>See what changed, in the document itself</h3>
         <p>The answer said the March decision was reversed in May. Opened from the answer, the
         decision log shows the line that reverses it.</p>
-        <p class="fineprint">A frame from the demo film. Hägervik Kredit is a lender we made up.</p>
+        <p class="fineprint">A frame from the demo film. Hägervik Kredit is a fictional sample lender.</p>
       </figcaption>
     </figure>
   </section>
@@ -134,6 +135,9 @@
     <p>The receipt proves what went in. Whether the answer is right stays your reviewers' call. The
     verifier is open source and needs no server and no account, so you can check our work without
     trusting us.</p>
+    <div class="cta">
+      <a class="btn ghost" href="verify/">Open the verifier in your browser</a>
+    </div>
     <div class="diptych">
       <figure>
         <img src="receipt-valid.png" loading="lazy" alt="The offline verifier showing VALID: this file has not changed since it was signed." />
@@ -192,7 +196,7 @@
       <div class="card">
         <h3>Download free (Windows)</h3>
         <p>The desktop app, plus an MCP server and an HTTP API for your own AI tools.</p>
-        <p class="fineprint"><strong>Requirements (v0.3.3):</strong> Windows 10/11 (64-bit). An NVIDIA GPU with ≥4&nbsp;GB VRAM is strongly recommended (GTX&nbsp;1060&nbsp;6&nbsp;GB or better); it runs on CPU only, but more slowly. 16&nbsp;GB RAM recommended. About 12&nbsp;GB of free disk, including about 4.6&nbsp;GB of models that download once on first launch.</p>
+        <p class="fineprint"><strong>Requirements (v0.3.3):</strong> Windows 10/11 (64-bit). A recent NVIDIA GPU with at least 4&nbsp;GB of memory is recommended; it also runs on the CPU alone, more slowly. 16&nbsp;GB RAM recommended. About 12&nbsp;GB of free disk, including about 4.6&nbsp;GB of models that download once on first launch.</p>
         <p><a class="btn small" href="https://github.com/niclasj79/tldr-g/releases">Download free</a></p>
       </div>
       <div class="card">

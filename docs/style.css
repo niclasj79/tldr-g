@@ -182,6 +182,7 @@ h2{margin-bottom:24px}
   .nav nav a{margin-left:0; font-size:.9rem}
   .nav nav a.ghost{display:none}
 }
+@media (max-width:420px){ .nav nav{gap:4px 12px} .nav nav a{font-size:.84rem} }
 
 /* ---- doctrine motifs (visual doctrine §5–7): strata, viewport, provenance ---- */
 

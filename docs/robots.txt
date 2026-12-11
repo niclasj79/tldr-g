@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tldr-g.ai/sitemap.xml
