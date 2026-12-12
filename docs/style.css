@@ -239,3 +239,67 @@ h2{margin-bottom:24px}
 .sev-critical{color:#F87171; border-color:#F87171} .sev-warning{color:var(--warm-amber); border-color:var(--warm-amber)}
 .sev-healthy{color:var(--trust-green); border-color:var(--trust-green)}
 @media (max-width:720px){ .report .act{display:none} .report{padding:16px} }
+
+/* ---- Stage 1b visual pass (2026-12) ---- */
+
+/* one accent per page family; buttons keep amber (the action colour) everywhere */
+:root{--family:var(--warm-amber); --dim-stroke:#3a4556; --alarm-c:#F87171; --warn-c:var(--warm-amber)}
+body.fam-org{--family:var(--trust-green)}
+body.fam-builders{--family:var(--signal-teal)}
+body.fam-learn{--family:var(--accent-violet)}
+.eyebrow{color:var(--family)}
+.claim{border-left-color:var(--family)}
+.lede em{border-bottom-color:var(--family)}
+body.fam-org, body.fam-builders, body.fam-learn{background:radial-gradient(ellipse 70% 760px at 18% 0, color-mix(in srgb, var(--family) 11%, transparent), transparent 72%) no-repeat, var(--bg)}
+.family-rule{height:3px; border:0; margin:0 0 32px; border-radius:2px; background:linear-gradient(90deg, var(--family), transparent 70%)}
+
+/* home hero: the headline beside a real frame from the desktop app; the lens art stays behind */
+.hero-split{display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); gap:48px; align-items:center}
+@media (min-width:1180px){ .hero-frame{margin-right:-150px} }
+.hero-split h1{font-size:clamp(2.6rem,6vw,4.2rem)}
+.hero-frame{margin:0}
+.hero-frame img{display:block; width:100%; height:auto; border-radius:12px; border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 6px rgba(245,158,11,.06)}
+.hero-frame figcaption{color:var(--muted); font-size:.84rem; margin-top:12px}
+@media (max-width:900px){ .hero-split{grid-template-columns:1fr; gap:40px} }
+
+/* a wide product frame beside its explanation */
+.feature.wide{grid-template-columns:minmax(0,560px) 1fr}
+@media (max-width:720px){ .feature.wide{grid-template-columns:1fr} .feature.wide img{max-width:100%} }
+
+/* small line diagrams under claims: what the product does, drawn in lines */
+.diagram{display:block; width:100%; max-width:260px; height:auto; margin:10px 0 16px}
+.diagram text{font:500 9px "IBM Plex Mono","Geist Mono",ui-monospace,monospace; fill:var(--ink); text-anchor:middle}
+.diagram .tick, .diagram .muted-t{fill:var(--muted)}
+.diagram .tag-t{fill:var(--family)}
+.diagram g.dim rect, .diagram line.dim, .diagram .axis{fill:none; stroke:var(--dim-stroke); stroke-width:1.2}
+.diagram g.lit rect{fill:var(--family); stroke:var(--family)}
+.diagram .link, .diagram g.link path{fill:none; stroke:var(--family); stroke-width:1.4}
+.diagram .arrowhead{fill:var(--family)}
+.diagram .node, .diagram .doc{fill:none; stroke:var(--ink); stroke-opacity:.75; stroke-width:1.2}
+.diagram .dim-node, .diagram .dim-doc{stroke:var(--dim-stroke); stroke-opacity:1}
+.diagram .struck{stroke:var(--alarm-c); stroke-width:1.6}
+.diagram .lit-line{stroke:var(--family); stroke-width:2}
+.diagram .hl{fill:color-mix(in srgb, var(--family) 24%, transparent)}
+.diagram .seal{fill:color-mix(in srgb, var(--family) 16%, transparent); stroke:var(--family); stroke-width:1.4}
+.diagram .seal-check{fill:none; stroke:var(--family); stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+.diagram .link.alarm{stroke:var(--alarm-c)} .diagram .link.warn{stroke:var(--warn-c)} .diagram .link.faint{stroke:var(--muted)}
+.diagram .hl.alarm{fill:color-mix(in srgb, var(--alarm-c) 18%, transparent)}
+.diagram .hl.warn{fill:color-mix(in srgb, var(--warn-c) 22%, transparent)}
+.diagram .badge.warn{fill:var(--panel); stroke:var(--warn-c); stroke-width:1.4}
+.diagram .badge-t{fill:var(--warn-c); font-size:12px; font-weight:600}
+.diagram .ghost-doc{fill:none; stroke:var(--muted); stroke-dasharray:4 4}
+.diagram #arr-a1 .arrowhead{fill:var(--alarm-c)} .diagram #arr-a4 .arrowhead{fill:var(--warn-c)}
+
+/* the Daylight band: the desktop app's light register (its own colour tokens), for calm reading */
+section.daylight{--ink:#10151F; --muted:#4A5468; --line:#D5DBE5; --panel:#FFFFFF; --family:#157A3A;
+  --dim-stroke:#B3BCCA; --alarm-c:#B42323; --warn-c:#9A5B00;
+  background:#F4F6F9; color:var(--ink); border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:104px 0}
+section.daylight a:not(.btn){color:#086D62}
+section.daylight p{color:var(--muted)} section.daylight p strong{color:var(--ink)}
+.findings{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:20px; margin:32px 0 40px}
+.finding{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px;
+  box-shadow:0 1px 2px rgba(16,21,31,.06)}
+.finding h3{font-size:1rem; line-height:1.35; margin:0}
+.finding .diagram{max-width:240px; margin:0 0 14px}
+@media (max-width:720px){ section.daylight{padding:72px 0} }

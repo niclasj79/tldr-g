@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="../style.css" />
 <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 </head>
-<body>
+<body class="fam-org">
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="../"><img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
@@ -39,7 +39,7 @@
       <a class="btn ghost" href="#report">See findings from our own audit</a>
     </div>
     <p class="fineprint">Fixed fee 30,000–50,000 SEK · About one week · 50–300 documents · Read-only: your documents are never changed</p>
-    <!-- Rows copied from runs/reports/living-canon-audit.md (December 2026). The 193 row comes
+    <!-- Rows copied from our own audit report (December 2026). The 193 row comes
          from the read-only scan of 667 documents; the 4, 456, 31 and 0 rows from the 169-document
          set. Keep the caption saying so. -->
     <figure class="figure" id="report">
@@ -101,14 +101,52 @@
     </div>
   </section>
 
-  <section id="audit" class="wrap">
+  <!-- The Daylight band: the same light register the desktop app offers, for the page's calm instrument. -->
+  <section id="audit" class="daylight">
+   <div class="wrap">
     <h2>The audit, in one week</h2>
-    <ul class="proof">
-      <li>Documents cited as current that a later edition replaced</li>
-      <li>Statements that conflict, for you to confirm</li>
-      <li>Claims with no supporting source</li>
-      <li>Facts that only withdrawn editions support</li>
-    </ul>
+    <div class="findings">
+      <div class="finding">
+          <svg class="diagram" viewBox="0 0 220 90" role="img" aria-label="A live document points at an edition that a later edition replaced">
+            <rect class="doc" x="8" y="18" width="44" height="54" rx="4"/><line class="dim" x1="16" y1="32" x2="44" y2="32"/><line class="dim" x1="16" y1="44" x2="40" y2="44"/>
+            <rect class="doc dim-doc" x="96" y="18" width="44" height="54" rx="4"/><line class="struck" x1="104" y1="38" x2="132" y2="38"/><text class="tick" x="118" y="86">old edition</text>
+            <rect class="doc" x="168" y="18" width="44" height="54" rx="4"/><line class="lit-line" x1="176" y1="38" x2="204" y2="38"/><text class="tick" x="190" y="86">current</text>
+            <path class="link alarm" d="M52 40 L 94 40" marker-end="url(#arr-a1)"/>
+            <path class="link faint" d="M140 46 L 166 46" stroke-dasharray="3 3"/><text class="tick" x="153" y="14">replaced by</text>
+            <defs><marker id="arr-a1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker></defs>
+          </svg>
+        <h3>Documents cited as current that a later edition replaced</h3>
+      </div>
+      <div class="finding">
+          <svg class="diagram" viewBox="0 0 220 90" role="img" aria-label="Two documents make statements that conflict, for you to confirm which is current">
+            <rect class="doc" x="20" y="18" width="44" height="54" rx="4"/><rect class="hl warn" x="25" y="33" width="34" height="11" rx="2"/>
+            <rect class="doc" x="156" y="18" width="44" height="54" rx="4"/><rect class="hl warn" x="161" y="33" width="34" height="11" rx="2"/>
+            <path class="link warn" d="M64 39 C 90 20, 130 20, 156 39"/><path class="link warn" d="M64 39 C 90 58, 130 58, 156 39"/>
+            <circle class="badge warn" cx="110" cy="39" r="11"/><text class="badge-t" x="110" y="43">?</text>
+            <text class="tick" x="110" y="86">confirm which is current</text>
+          </svg>
+        <h3>Statements that conflict, for you to confirm</h3>
+      </div>
+      <div class="finding">
+          <svg class="diagram" viewBox="0 0 220 90" role="img" aria-label="A claim whose link to a supporting source leads nowhere">
+            <rect class="doc" x="20" y="18" width="44" height="54" rx="4"/><rect class="hl alarm" x="25" y="33" width="34" height="11" rx="2"/>
+            <path class="link alarm" d="M64 39 L 150 39" stroke-dasharray="4 4"/>
+            <rect class="ghost-doc" x="152" y="18" width="44" height="54" rx="4"/><text class="tick" x="174" y="44">?</text>
+            <text class="tick" x="110" y="86">no source found</text>
+          </svg>
+        <h3>Claims with no supporting source</h3>
+      </div>
+      <div class="finding">
+          <svg class="diagram" viewBox="0 0 220 90" role="img" aria-label="A fact supported only by an edition that has been withdrawn">
+            <rect class="doc" x="20" y="18" width="44" height="54" rx="4"/><rect class="hl warn" x="25" y="33" width="34" height="11" rx="2"/>
+            <path class="link warn" d="M64 39 L 148 39" marker-end="url(#arr-a4)"/>
+            <rect class="doc dim-doc" x="152" y="18" width="44" height="54" rx="4"/><line class="struck" x1="158" y1="28" x2="190" y2="66"/><line class="struck" x1="190" y1="28" x2="158" y2="66"/>
+            <text class="tick" x="174" y="86">withdrawn</text>
+            <defs><marker id="arr-a4" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker></defs>
+          </svg>
+        <h3>Facts that only withdrawn editions support</h3>
+      </div>
+    </div>
     <p>Each finding names the sources it was built from. It does not prove those sources are right,
     and the report says so.</p>
     <p><strong>30,000–50,000 SEK, fixed. About one week. 50–300 documents.</strong> That is less
@@ -118,6 +156,7 @@
     <div class="cta">
       <a class="btn" href="mailto:niclas@tldr-g.ai?subject=Knowledge%20Health%20Audit">Book a Knowledge Health Audit</a>
     </div>
+   </div>
   </section>
 
   <section id="pilots" class="band">

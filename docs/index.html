@@ -24,7 +24,7 @@
 <meta name="twitter:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline Answers you can check." />
 <link rel="preload" href="fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin />
 </head>
-<body>
+<body class="fam-home">
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="./"><img class="lockup" src="brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
@@ -43,7 +43,8 @@
        to try it (CMO pass, founder "all leans" 2026-12-10). The h1 is pinned by
        tests/test_site_og_card.py and drawn into og.png: change both together. -->
   <div class="hero-band">
-  <section class="hero wrap">
+  <section class="hero wrap hero-split">
+    <div class="hero-text">
     <p class="eyebrow">The knowledge rendering engine</p>
     <h1>Answers you can check.</h1>
     <p class="lede">
@@ -58,6 +59,13 @@
       <a class="btn ghost" href="#install">Try it free on your machine</a>
     </div>
     <p class="fineprint">Free desktop app for Windows · Runs on your hardware · With a local model nothing leaves it</p>
+    </div>
+    <!-- A real frame from the desktop app (the demo film's recording): the second question's answer. -->
+    <figure class="hero-frame">
+      <img src="hero-answer.webp" width="1200" height="672" fetchpriority="high"
+           alt="A TLDR-G answer in the desktop app: the March decision is no longer current, because a later decision log entry supersedes it. Below it, the evidence in the receipt.">
+      <figcaption>A real answer in the free desktop app. The lender in it is fictional.</figcaption>
+    </figure>
   </section>
   </div>
 
@@ -90,6 +98,19 @@
       <source src="video/tldr-g-demo-film.mp4" type="video/mp4" />
       Your browser can't play this video. <a href="video/tldr-g-demo-film.mp4">Download it (MP4, 19 MB)</a>.
     </video>
+    <details class="transcript">
+      <summary>Read the transcript</summary>
+      <p>Hi, I'm Niclas. I built TLDR-G, the knowledge rendering engine. Let me show you what it does, on a small set of made-up documents.</p>
+      <p>TLDR-G sits between your documents and an AI model. When you ask a question, it picks out the evidence the model needs, and it shows you what it picked. So you can check what an answer is based on, instead of just trusting it.</p>
+      <p>For this demo, we made up a lender, Hägervik Kredit. Nine documents. In March, their council pushed back an automated affordability check. In May, they reversed that. And we added one document that looks relevant and isn't: a vendor assessment on the same topic. That's our decoy. I'll ask three questions, and for each one I'll show you something you can check.</p>
+      <p>First: why was the check pushed back? Here's the answer. Two reasons, both from the March meeting notes. And it mentions that the decision was reversed later, which is easy to miss. So what did the model actually get? This panel lists every passage it was given. The vendor assessment is here, so the model saw it. The answer doesn't cite it. It cites the meeting notes. Up here, you can see this run uses a cloud model, so you can see where your evidence goes.</p>
+      <p>Second: does that decision still hold? The answer says March was reversed in May, and it points to the decision log. Let's check that. I open the decision log straight from the answer, and here's the line: this entry supersedes the March decision. That's the source itself.</p>
+      <p>Third, and this is the one people remember: what was the board's position? There is no board in these documents. And the answer says so. It doesn't invent one. You can check that too. These are the nine documents it was given. None of them mentions a board.</p>
+      <p>So how do you prove later what the model was given? Every answer here gets a signed receipt, with the question and fingerprints of the evidence. It's signed before the model is even asked. I click Verify, and all seven checks pass. You can also export it and check it offline, with a small standalone verifier. No server, no account. Watch this: I change one character in the question, and it fails. Put it back, and it passes.</p>
+      <p>To be clear, this proves what went into the answer. Whether the answer is right is still your reviewers' call.</p>
+      <p>One last thing: the engine runs on your machine. I used a cloud model to write these answers. If your evidence has to stay in-house, pick a local model, or take just the context, with no model at all.</p>
+      <p>That's TLDR-G. To try it on your own documents, go to tldr-g.ai.</p>
+    </details>
   </section>
 
   <!-- Band image: macro graph zoom-out mood artwork. -->
@@ -99,29 +120,60 @@
     <div class="grid">
       <div class="card">
         <h3>Know what matters</h3>
+        <svg class="diagram" viewBox="0 0 240 110" role="img" aria-label="Many passages in your documents, dimmed; three of them lit and joined to the answer">
+          <g class="dim"><rect x="12" y="14" width="16" height="12" rx="2"/><rect x="34" y="14" width="16" height="12" rx="2"/><rect x="78" y="14" width="16" height="12" rx="2"/><rect x="100" y="14" width="16" height="12" rx="2"/><rect x="122" y="14" width="16" height="12" rx="2"/><rect x="12" y="36" width="16" height="12" rx="2"/><rect x="34" y="36" width="16" height="12" rx="2"/><rect x="56" y="36" width="16" height="12" rx="2"/><rect x="78" y="36" width="16" height="12" rx="2"/><rect x="100" y="36" width="16" height="12" rx="2"/><rect x="122" y="36" width="16" height="12" rx="2"/><rect x="12" y="58" width="16" height="12" rx="2"/><rect x="34" y="58" width="16" height="12" rx="2"/><rect x="56" y="58" width="16" height="12" rx="2"/><rect x="78" y="58" width="16" height="12" rx="2"/><rect x="122" y="58" width="16" height="12" rx="2"/><rect x="12" y="80" width="16" height="12" rx="2"/><rect x="56" y="80" width="16" height="12" rx="2"/><rect x="78" y="80" width="16" height="12" rx="2"/><rect x="100" y="80" width="16" height="12" rx="2"/><rect x="122" y="80" width="16" height="12" rx="2"/></g>
+          <g class="lit"><rect x="56" y="14" width="16" height="12" rx="2"/><rect x="100" y="58" width="16" height="12" rx="2"/><rect x="34" y="80" width="16" height="12" rx="2"/></g>
+          <g class="link"><path d="M72 20 C 150 20, 160 50, 190 52"/><path d="M116 64 C 150 64, 160 56, 190 56"/><path d="M50 86 C 150 86, 160 62, 190 60"/></g>
+          <rect class="node" x="190" y="42" width="40" height="26" rx="4"/><text x="210" y="59">answer</text>
+        </svg>
         <p>Every answer lists the passages it was given. One click opens each one at its source,
         in the exact document.</p>
       </div>
       <div class="card">
         <h3>See what changed</h3>
+        <svg class="diagram" viewBox="0 0 240 110" role="img" aria-label="A March decision struck through, and the May decision that supersedes it, lit">
+          <line class="axis" x1="10" y1="96" x2="230" y2="96"/>
+          <line class="axis" x1="50" y1="92" x2="50" y2="100"/><line class="axis" x1="190" y1="92" x2="190" y2="100"/>
+          <text class="tick" x="50" y="108">March</text><text class="tick" x="190" y="108">May</text>
+          <rect class="doc dim-doc" x="14" y="14" width="72" height="64" rx="4"/>
+          <line class="dim" x1="24" y1="30" x2="76" y2="30"/><line class="struck" x1="24" y1="44" x2="72" y2="44"/><line class="dim" x1="24" y1="58" x2="62" y2="58"/>
+          <rect class="doc" x="154" y="14" width="72" height="64" rx="4"/>
+          <line class="dim" x1="164" y1="30" x2="216" y2="30"/><rect class="hl" x="160" y="38" width="60" height="12" rx="2"/><line class="lit-line" x1="164" y1="44" x2="212" y2="44"/><line class="dim" x1="164" y1="58" x2="202" y2="58"/>
+          <path class="link arrow" d="M152 50 L 90 50" marker-end="url(#arr-c)"/>
+          <text class="tag-t" x="120" y="42">supersedes</text>
+          <defs><marker id="arr-c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker></defs>
+        </svg>
         <p>When a decision was later reversed, you read the line that reversed it, highlighted in
         the document itself.</p>
       </div>
       <div class="card">
         <h3>Prove why</h3>
+        <svg class="diagram" viewBox="0 0 240 110" role="img" aria-label="The question and its evidence are signed first; only then is the model asked for the answer">
+          <rect class="node" x="8" y="20" width="58" height="22" rx="4"/><text x="37" y="35">question</text>
+          <rect class="node" x="8" y="56" width="58" height="22" rx="4"/><text x="37" y="71">evidence</text>
+          <path class="link" d="M66 31 C 80 31, 82 49, 95 49"/><path class="link" d="M66 67 C 80 67, 82 49, 95 49"/>
+          <circle class="seal" cx="110" cy="49" r="15"/><path class="seal-check" d="M103 49 l5 5 l9 -10"/>
+          <text class="tick" x="110" y="80">signed first</text>
+          <path class="link" d="M125 49 L 144 49" marker-end="url(#arr-p)"/>
+          <rect class="node dim-node" x="146" y="38" width="40" height="22" rx="4"/><text class="muted-t" x="166" y="53">model</text>
+          <path class="link" d="M186 49 L 194 49" marker-end="url(#arr-p)"/>
+          <rect class="node" x="196" y="38" width="40" height="22" rx="4"/><text x="216" y="53">answer</text>
+          <text class="tick" x="191" y="80">then asked</text>
+          <defs><marker id="arr-p" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker></defs>
+        </svg>
         <p>Each answer gets a signed receipt of the question and its evidence, made before any model
         is asked. Anyone can verify it offline.</p>
       </div>
     </div>
 
-    <!-- A frame from the demo film (draft 5, take 3, 1:37): the decision log opened from the answer. -->
-    <figure class="feature">
-      <img src="decision-log-line.webp" width="518" height="775" loading="lazy"
-           alt="A decision log entry opened in TLDR-G, with the line 'Supersedes: decision of 2025-03-05' highlighted">
+    <!-- A frame from the demo film's recording: every passage the first answer was given. -->
+    <figure class="feature wide">
+      <img src="context-list.webp" width="1200" height="530" loading="lazy"
+           alt="The list of passages read into the context for an answer: seven documents, two marked cited and five marked read, including a vendor assessment the answer did not cite">
       <figcaption>
-        <h3>See what changed, in the document itself</h3>
-        <p>The answer said the March decision was reversed in May. Opened from the answer, the
-        decision log shows the line that reverses it.</p>
+        <h3>Know what matters, passage by passage</h3>
+        <p>Every passage the model was given is listed under the answer, and marked cited or read.
+        The vendor assessment was given to the model; the answer does not cite it.</p>
         <p class="fineprint">A frame from the demo film. Hägervik Kredit is a fictional sample lender.</p>
       </figcaption>
     </figure>
@@ -151,7 +203,7 @@
 
   <section id="edges" class="wrap band">
     <h2>Where do you start?</h2>
-    <hr class="strata-divider" />
+    <hr class="family-rule" />
     <div class="grid">
       <div class="card">
         <h3>I answer for documents that must be right</h3>
