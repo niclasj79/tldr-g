@@ -50,19 +50,21 @@
       <a href="#queries">Cypher rules</a>
       <a href="#install">Use in CI</a>
       <a href="../learn/">Learn</a>
-      <a class="ghost" href="https://github.com/niclasj79/release-check">GitHub</a>
     </nav>
   </div>
 </header>
 
 <main>
   <section class="hero wrap">
-    <p class="eyebrow">Open-source release gate · Apache-2.0 · Built on Relate by Neo4j</p>
-    <h1>Release Check.</h1>
+    <p class="eyebrow">Release Check, by TLDR-G · Open source · Built on Relate by Neo4j</p>
+    <h1>Your CI is green. Should you actually ship?</h1>
     <p class="lede">
-      Your CI is green and your release says <code>GO</code> — except the waiver on a critical bug
-      was revoked two decisions ago, and <code>signer.py</code> changed after the release wheel was
-      built. Release Check compiles commits, SARIF scans, JUnit tests, ADRs, docs, and build
+      Release Check reads your code changes, security scans, test results and decision records
+      together, and gives a ship or don't-ship verdict with a signed receipt. Free and open source.
+    </p>
+    <p>
+      Green can still hide a problem: the waiver on a critical bug was revoked two decisions ago,
+      or <code>signer.py</code> changed after the release wheel was built. Release Check compiles commits, SARIF scans, JUnit tests, ADRs, docs, and build
       artifacts into one embedded <em>Relate (.rl)</em> graph and runs deterministic Cypher 25
       rules across the joins.
     </p>
