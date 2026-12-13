@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://tldr-g.ai/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://tldr-g.ai/organizations/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://tldr-g.ai/builders/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://tldr-g.ai/release-check/</loc><lastmod>2026-12-11</lastmod></url>
-  <url><loc>https://tldr-g.ai/learn/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://tldr-g.ai/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://tldr-g.ai/organizations/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://tldr-g.ai/organizations/sv/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://tldr-g.ai/builders/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://tldr-g.ai/learn/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://tldr-g.ai/trust/</loc><lastmod>2026-12-13</lastmod></url>
+  <url><loc>https://tldr-g.ai/release-check/</loc><lastmod>2026-12-12</lastmod></url>
   <url><loc>https://tldr-g.ai/verify/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://tldr-g.ai/visual-demo/</loc><lastmod>2026-12-11</lastmod></url>
 </urlset>

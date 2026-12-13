@@ -6,7 +6,10 @@
 <title>TLDR-G for Organizations: find the documents your AI should no longer read</title>
 <meta name="description" content="A fixed-fee Knowledge Health Audit finds the out-of-date and conflicting documents in one document set of yours, with a recommended fix for each. Then paid pilots, a living map of your sector, and a server of your own." />
 <link rel="canonical" href="https://tldr-g.ai/organizations/" />
+<link rel="alternate" hreflang="sv" href="sv/" />
 <link rel="stylesheet" href="../style.css" />
+<script defer src="../assets/forms.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="47bce84d-5f64-42b6-a1a7-40ccbabeb622"></script>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
 </head>
 <body class="fam-org">
@@ -18,6 +21,7 @@
       <a href="./">Organizations</a>
       <a href="../builders/">Builders</a>
       <a href="../learn/">Learn</a>
+      <a href="../trust/">Trust</a>
     </nav>
   </div>
 </header>
@@ -26,19 +30,21 @@
   <!-- Reader: operations, quality, legal and IT leaders who own a document set. Lead with errors
        and hours; the receipt is the closer (strategy.md § 2 packaging rule; CMO pass 2026-12-10). -->
   <section class="hero wrap">
-    <p class="eyebrow">For organizations</p>
-    <h1>Your AI reads the old version too.</h1>
+    <p class="eyebrow">For organizations · <a href="sv/" hreflang="sv" lang="sv">På svenska</a></p>
+    <h1>Which decision still stands?</h1>
     <p class="lede">
-      AI assistants answer from whatever documents they are given, including editions that a later
-      decision replaced. The Knowledge Health Audit finds those documents in one set of yours, and
-      the statements that conflict, with <em>the fix</em> for each. It works beside the
-      AI tools you already use.
+      An AI assistant can quote your meeting minutes perfectly and still give you the wrong launch
+      date. A Knowledge Health Audit checks one set of your documents for outdated references,
+      conflicting statements, and unsupported claims — returning a prioritized report with
+      <em>a recommended fix</em> for each finding.
     </p>
+    <p class="claim"><strong>You can keep every document and still lose track of which decision stands.</strong>
+      The minutes say one thing. A later decision changes it. The project plan still points to the minutes.</p>
     <div class="cta">
-      <a class="btn" href="mailto:niclas@tldr-g.ai?subject=Knowledge%20Health%20Audit">Book a Knowledge Health Audit</a>
-      <a class="btn ghost" href="#report">See findings from our own audit</a>
+      <a class="btn" href="#report">See findings from our own audit</a>
+      <a class="btn ghost" href="#audit">Discuss the scope</a>
     </div>
-    <p class="fineprint">Fixed fee 30,000–50,000 SEK · About one week · 50–300 documents · Read-only: your documents are never changed</p>
+    <p class="fineprint">Read-only review · Your documents stay unchanged</p>
     <!-- Rows copied from our own audit report (December 2026). The 193 row comes
          from the read-only scan of 667 documents; the 4, 456, 31 and 0 rows from the 169-document
          set. Keep the caption saying so. -->
@@ -87,8 +93,8 @@
         </div>
         <div class="card">
           <h3>One wrong decision</h3>
-          <p>A filing that cites retired guidance. A permit granted on superseded rules. A board
-          decision built on a contradicted claim. One a year costs more than the audit.</p>
+          <p>A filing cites withdrawn guidance. A project team follows an outdated decision. A
+          reviewer has to reconstruct what changed, when, and why.</p>
         </div>
         <div class="card">
           <h3>The regulator's clock</h3>
@@ -104,7 +110,7 @@
   <!-- The Daylight band: the same light register the desktop app offers, for the page's calm instrument. -->
   <section id="audit" class="daylight">
    <div class="wrap">
-    <h2>The audit, in one week</h2>
+    <h2>Scope a Knowledge Health Audit</h2>
     <div class="findings">
       <div class="finding">
           <svg class="diagram" viewBox="0 0 220 90" role="img" aria-label="A live document points at an edition that a later edition replaced">
@@ -149,13 +155,39 @@
     </div>
     <p>Each finding names the sources it was built from. It does not prove those sources are right,
     and the report says so.</p>
-    <p><strong>30,000–50,000 SEK, fixed. About one week. 50–300 documents.</strong> That is less
-    than one week of one senior professional's time (40 hours at 2,000 SEK/hour is 80,000 SEK), and
-    below a Swedish pre-study (50,000–180,000 SEK). It pays for itself if it saves about a
-    quarter of one person's checking time for a year.</p>
+    <p>After qualification, we quote a fixed fee of <strong>30,000–50,000 SEK</strong> for one set of
+    50–300 documents. We aim for about one week from agreed intake to the baseline.
+    We walk you through the evidence and ranked repairs, then recheck the agreed changes within scope.</p>
+    <p>For a 30-minute scoping call, pick a time directly or share your workflow, approximate
+    document count and version history below. Please leave documents out of the request.</p>
     <div class="cta">
-      <a class="btn" href="mailto:niclas@tldr-g.ai?subject=Knowledge%20Health%20Audit">Book a Knowledge Health Audit</a>
+      <a class="btn" href="https://calendar.app.google/UdWiMQgksRuur9eb9" target="_blank" rel="noopener">Book a 30-minute call</a>
+      <a class="btn ghost" href="mailto:niclas@tldr-g.ai?subject=Knowledge%20Health%20Audit">Email niclas@tldr-g.ai</a>
     </div>
+    <form class="contact-form" action="https://api.web3forms.com/submit" method="POST"
+          data-web3forms
+          data-sending="Sending scoping note..."
+          data-success="Received. We will reply within one business day."
+          data-error="Could not send right now. Please email niclas@tldr-g.ai directly.">
+      <input type="hidden" name="access_key" value="7045bc90-3722-4be0-a388-e8b062660c83" />
+      <input type="hidden" name="subject" value="Knowledge Health Audit scoping (EN)" />
+      <input type="hidden" name="from_name" value="tldr-g.ai Organizations" />
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label>Work email
+        <input type="email" name="email" required autocomplete="email" placeholder="you@organization.com" />
+      </label>
+      <label>Workflow and approximate document count
+        <input type="text" name="workflow_and_volume" required placeholder="e.g. Policy & guidance library, ~150 documents" />
+      </label>
+      <label>Version history and what you want checked
+        <textarea name="version_history" placeholder="Where superseded versions or conflicting rules cause trouble. Do not paste confidential text."></textarea>
+      </label>
+      <div class="form-actions">
+        <button class="btn" type="submit">Send scoping note</button>
+        <span class="fineprint">No documents or attachments needed.</span>
+      </div>
+      <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
+    </form>
    </div>
   </section>
 
@@ -208,19 +240,21 @@
   <section id="proof" class="band">
     <div class="wrap">
       <h2>The proof stays with you</h2>
-      <p>Every answer from TLDR-G comes with a signed receipt: the question and the evidence it was given,
-      signed before any model is asked. You keep it, and anyone can check it offline, with no
-      account and no server of ours. Your documents stay on your machine or your server. With a local model, nothing leaves it;
-      with a cloud model, the passages for each question go to that provider.</p>
+      <p>Every answer from TLDR-G comes with a signed, offline-verifiable receipt: the question and
+      the selected document parts it was given, signed before any model is asked. You keep it, and
+      anyone can check it offline, with no account and no server of ours. Your documents stay on
+      your machine or your server. With a local model, nothing leaves it; with a cloud model, only
+      the question and selected document parts go to that provider.</p>
       <ul class="proof">
         <li>A signature proves the evidence has not been changed. Who signed it is a separate check.</li>
         <li>A receipt proves what evidence the model was given. It does not prove the answer follows from it, or that the sources are right.</li>
         <li>No regulation requires a signed receipt. It is how you show your work.</li>
       </ul>
       <div class="cta">
-        <a class="btn" href="mailto:niclas@tldr-g.ai?subject=TLDR-G%20scoping%20call">Book a 30-minute call</a>
+        <a class="btn" href="https://calendar.app.google/UdWiMQgksRuur9eb9" target="_blank" rel="noopener">Book a 30-minute call</a>
+        <a class="btn ghost" href="mailto:niclas@tldr-g.ai?subject=TLDR-G%20scoping%20call">Email niclas@tldr-g.ai</a>
       </div>
-      <p class="fineprint">One conversation tells us both whether your documents are a good fit for an audit.</p>
+      <p class="fineprint">We’ll discuss your workflow, document count and version history. No attachments needed.</p>
     </div>
   </section>
 </main>
@@ -242,7 +276,8 @@
       <a href="./">Organizations</a><br/>
       <a href="../builders/">Builders</a><br/>
       <a href="../release-check/">Release Check</a><br/>
-      <a href="../learn/">Learn</a>
+      <a href="../learn/">Learn</a><br/>
+      <a href="../trust/">Trust</a>
     </div>
   </div>
   <p class="muted small">© 2026 · Knowledge that flows without losing truth.</p>

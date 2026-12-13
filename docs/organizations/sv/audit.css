@@ -1,0 +1,74 @@
+/* Keep the Organizations palette and typography from the shared site. */
+.audit-sv main { overflow-wrap: anywhere }
+.audit-sv a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px }
+.audit-sv .btn:focus-visible { outline-color: var(--ink) }
+.audit-sv .hero { padding-block: clamp(2.5rem, 6vw, 5rem) }
+.audit-sv .hero > a, .audit-sv .source a { text-decoration: underline; text-underline-offset: .2em }
+.audit-sv .daylight { padding-block: clamp(2rem, 5vw, 4rem) }
+.audit-sv .daylight .wrap { max-width: 900px }
+.audit-sv .daylight p { max-width: 72ch }
+.audit-sv .daylight .folio {
+  display: flex;
+  justify-content: space-between;
+  gap: 1em;
+  max-width: none;
+  padding-bottom: .75em;
+  margin: 0 0 1.5em;
+  border-bottom: 2px solid currentColor;
+  color: var(--family);
+  font: 500 .9em/1.5 "IBM Plex Mono", monospace;
+}
+.audit-sv .folio span { white-space: nowrap }
+.audit-sv .decisions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1em;
+  margin-top: 1.75em;
+}
+.audit-sv .decisions > div {
+  padding: 1.25em;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--muted);
+  border-radius: var(--radius);
+}
+.audit-sv .decisions > div + div { border-top-color: var(--family) }
+.audit-sv .decisions p, .audit-sv .source { margin: .5em 0; font-size: .9em }
+.audit-sv blockquote { margin: 1em 0 0 }
+.audit-sv dl { display: grid; grid-template-columns: 30% 1fr; margin: 1.5em 0 }
+.audit-sv dt, .audit-sv dd { margin: 0; border-top: 1px solid var(--line); padding-block: .9em }
+.audit-sv dt { font-weight: 600; padding-right: 1em }
+.audit-sv dd { color: var(--muted) }
+.audit-sv dd strong { color: var(--ink) }
+.audit-sv .wrap > h3 { margin-top: 1.75em }
+
+@media screen and (max-width: 720px) {
+  .audit-sv section[id] { scroll-margin-top: 9.5rem }
+  .audit-sv .decisions, .audit-sv dl { grid-template-columns: 1fr }
+  .audit-sv dt { padding-bottom: .25em }
+  .audit-sv dd { padding-top: 0; border: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:has(.audit-sv) { scroll-behavior: auto }
+}
+
+@media print {
+  @page { size: A4; margin: 19mm 18mm }
+  body.audit-sv { background: white; font-size: 11pt; line-height: 1.45 }
+  .audit-sv header, .audit-sv footer, .audit-sv main > section { display: none }
+  .audit-sv .daylight {
+    --muted: #343c48;
+    --line: #bbc3cc;
+    background: white;
+    padding: 0;
+    border: 0;
+  }
+  .audit-sv .daylight + .daylight { break-before: page; page-break-before: always }
+  .audit-sv .daylight .wrap { padding: 0 }
+  .audit-sv .daylight p { max-width: none }
+  .audit-sv h2 { font-size: 21pt; margin-bottom: .5em }
+  .audit-sv h3 { font-size: 12pt }
+  .audit-sv .decisions > div { padding: .9em }
+  .audit-sv .decisions, .audit-sv dl { break-inside: avoid }
+  .audit-sv .source span { display: none }
+}

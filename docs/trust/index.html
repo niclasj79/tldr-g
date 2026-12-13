@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Trust, data flow and company facts | TLDR-G</title>
+<meta name="description" content="Where your documents go in each mode, how Knowledge Health Audit files are handled, what a signed, offline-verifiable receipt proves, and who builds TLDR-G in Sweden." />
+<link rel="canonical" href="https://tldr-g.ai/trust/" />
+<link rel="stylesheet" href="../style.css" />
+<script defer src="https://cloud.umami.is/script.js" data-website-id="47bce84d-5f64-42b6-a1a7-40ccbabeb622"></script>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+</head>
+<body class="fam-trust">
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../"><img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
+    <nav>
+      <a href="../">Product</a>
+      <a href="../organizations/">Organizations</a>
+      <a href="../builders/">Builders</a>
+      <a href="../learn/">Learn</a>
+      <a href="./">Trust</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">Trust and security</p>
+    <h1>Where your data goes. What you can verify.</h1>
+    <p class="lede">
+      Where your documents go in each operating mode, how audit files are handled, what a signed,
+      offline-verifiable receipt proves and does not prove, and who stands behind TLDR-G.
+    </p>
+    <div class="cta">
+      <a class="btn" href="#data-flow">See data flows</a>
+      <a class="btn ghost" href="https://calendar.app.google/UdWiMQgksRuur9eb9" target="_blank" rel="noopener">Book a 30-minute security walkthrough</a>
+    </div>
+  </section>
+
+  <section id="data-flow" class="band">
+    <div class="wrap">
+      <h2>Where your documents go</h2>
+      <p>The TLDR-G engine always runs on your own hardware. You choose per query whether a model
+      runs locally, in the cloud, or not at all — and the desktop app displays the active mode on
+      every screen.</p>
+      <div class="grid">
+        <div class="card flow-card">
+          <h3>1. Local model</h3>
+          <svg class="diagram" viewBox="0 0 280 118" role="img" aria-label="Inside your hardware: documents feed the local engine and local model; nothing leaves your machine">
+            <rect class="doc" x="6" y="8" width="268" height="82" rx="6" stroke-dasharray="4 3"/>
+            <text class="tick" x="140" y="24">YOUR HARDWARE</text>
+            <rect class="node" x="16" y="38" width="58" height="36" rx="4"/><text x="45" y="60">docs</text>
+            <path class="link" d="M74 56 L98 56" marker-end="url(#arr-tf1)"/>
+            <rect class="node" x="100" y="38" width="66" height="36" rx="4"/><text x="133" y="60">engine</text>
+            <path class="link" d="M166 56 L190 56" marker-end="url(#arr-tf1)"/>
+            <rect class="node" x="192" y="38" width="70" height="36" rx="4"/><text x="227" y="60">local AI</text>
+            <text class="tag-t" x="140" y="108">nothing leaves your machine</text>
+            <defs><marker id="arr-tf1" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker></defs>
+          </svg>
+          <p>Documents, index, rendering engine, and language model all stay on your machine. No
+          question or document part leaves your hardware.</p>
+        </div>
+
+        <div class="card flow-card">
+          <h3>2. Cloud model</h3>
+          <svg class="diagram" viewBox="0 0 280 118" role="img" aria-label="Documents and engine stay on your hardware; only the question and selected document parts are sent to your chosen cloud model">
+            <rect class="doc" x="6" y="8" width="164" height="82" rx="6" stroke-dasharray="4 3"/>
+            <text class="tick" x="88" y="24">YOUR HARDWARE</text>
+            <rect class="node" x="16" y="38" width="52" height="36" rx="4"/><text x="42" y="60">docs</text>
+            <path class="link" d="M68 56 L90 56" marker-end="url(#arr-tf2)"/>
+            <rect class="node" x="92" y="38" width="66" height="36" rx="4"/><text x="125" y="60">engine</text>
+            <path class="link warn" d="M158 56 L194 56" marker-end="url(#arr-tf2w)"/>
+            <rect class="node dim-node" x="196" y="38" width="76" height="36" rx="4"/><text class="muted-t" x="234" y="60">cloud AI</text>
+            <text class="tick" x="140" y="108">question + selected document parts</text>
+            <defs>
+              <marker id="arr-tf2" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker>
+              <marker id="arr-tf2w" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#F59E0B"/></marker>
+            </defs>
+          </svg>
+          <p>Your archive stays local. Only the question and selected document parts for that
+          question go to the cloud model provider you configure.</p>
+        </div>
+
+        <div class="card flow-card">
+          <h3>3. Context-only (no model)</h3>
+          <svg class="diagram" viewBox="0 0 280 118" role="img" aria-label="Inside your hardware: documents feed the local engine and return selected document parts plus a signed receipt with no LLM called">
+            <rect class="doc" x="6" y="8" width="268" height="82" rx="6" stroke-dasharray="4 3"/>
+            <text class="tick" x="140" y="24">YOUR HARDWARE</text>
+            <rect class="node" x="16" y="38" width="56" height="36" rx="4"/><text x="44" y="60">docs</text>
+            <path class="link" d="M72 56 L94 56" marker-end="url(#arr-tf3)"/>
+            <rect class="node" x="96" y="38" width="64" height="36" rx="4"/><text x="128" y="60">engine</text>
+            <path class="link" d="M160 56 L182 56" marker-end="url(#arr-tf3)"/>
+            <rect class="node" x="184" y="38" width="80" height="36" rx="4"/><text x="224" y="53">doc parts</text><text class="tick" x="224" y="67">+ receipt</text>
+            <text class="tag-t" x="140" y="108">no LLM called</text>
+            <defs><marker id="arr-tf3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker></defs>
+          </svg>
+          <p>Returns the selected document parts and a signed, offline-verifiable receipt directly
+          to you or your own tools, with zero language-model calls.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="audits" class="wrap">
+    <h2>How Knowledge Health Audit documents are handled</h2>
+    <p>An audit inspects a bounded set of 50–300 documents for superseded references, conflicting
+    statements, and unsupported claims. Your source files are treated as evidence, never as training data.</p>
+    <ul class="proof">
+      <li><strong>Read-only inspection:</strong> your documents are never edited; file fingerprints are identical before and after.</li>
+      <li><strong>NDA and DPA first:</strong> a written confidentiality agreement and data-processing agreement are signed before any document intake.</li>
+      <li><strong>Confirmed deletion:</strong> working copies and derived indexes are deleted after delivery and the agreed recheck, with written confirmation.</li>
+      <li><strong>Offline on-site option:</strong> for documents that cannot leave your premises, the audit can run on an offline laptop on site.</li>
+    </ul>
+  </section>
+
+  <section id="receipts" class="band">
+    <div class="wrap">
+      <h2>What a signed, offline-verifiable receipt proves</h2>
+      <p>Every answer from TLDR-G carries a signed receipt created <em>before</em> any model is asked.
+      The verifier is open source (Apache-2.0) and runs offline with no account and no server of ours.
+      Being explicit about what a receipt does <em>not</em> prove is part of the design.</p>
+      <div class="proof-table-wrap">
+        <table class="proof-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Status</th>
+              <th>Plain-English boundary</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Evidence integrity</strong></td>
+              <td><span class="status-yes">PROVEN</span></td>
+              <td>Proves the question and evidence fingerprints have not changed since signing. Changing one character fails verification.</td>
+            </tr>
+            <tr>
+              <td><strong>Signer trust</strong></td>
+              <td><span class="status-no">SEPARATE CHECK</span></td>
+              <td>A valid signature proves control of the signing key; confirming which organization or person owns that key is a separate check.</td>
+            </tr>
+            <tr>
+              <td><strong>Document currency</strong></td>
+              <td><span class="status-no">SCOPED TO INDEX</span></td>
+              <td>Flags superseded editions present in the indexed set. It cannot know about a newer decision that was never added to the set.</td>
+            </tr>
+            <tr>
+              <td><strong>Passage visibility</strong></td>
+              <td><span class="status-yes">RECORDED</span></td>
+              <td>Lists every passage handed to the model so a reviewer can see what entered context — including passages the answer did not cite.</td>
+            </tr>
+            <tr>
+              <td><strong>Answer faithfulness</strong></td>
+              <td><span class="status-no">NOT PROVEN</span></td>
+              <td>Proves what evidence the model was given, not that the model summarized or reasoned from it without error.</td>
+            </tr>
+            <tr>
+              <td><strong>Real-world correctness</strong></td>
+              <td><span class="status-no">NOT PROVEN</span></td>
+              <td>If an underlying source document is factually or legally mistaken, the receipt still only proves that source was used.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cta" style="margin-top:24px">
+        <a class="btn ghost" href="../verify/">Open the offline verifier</a>
+        <a class="btn ghost" href="https://github.com/niclasj79/tldr-g">Inspect the open SDK (Apache-2.0)</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="founder" class="wrap">
+    <h2>Who builds TLDR-G</h2>
+    <div class="founder-card">
+      <img src="../assets/niclas-johansson.webp" width="560" height="560" loading="lazy"
+           alt="Portrait of Niclas Johansson, founder of TLDR-G" />
+      <div>
+        <h3>Niclas Johansson · Founder</h3>
+        <p>
+          Before building TLDR-G, Niclas spent over a decade mapping complex information landscapes
+          in Sweden — working with continuous lifelogging streams at Memoto/Narrative, building
+          Sweden's XR knowledge portal Immersivt, mapping the national XR ecosystem for Business
+          Sweden and eight Swedish regions, and serving as Head Teacher in XR producer education at
+          Futuregames.
+        </p>
+        <p>
+          Sitting at the boundary of the 3D-graphics and XR industry rather than inside engine
+          programming, he brought a structural analogy across fields: a rendering pipeline never
+          deletes the master asset to display a view, and never exceeds its frame budget. Keeping
+          the verbatim source intact while selecting what fits the question is what makes both
+          bounded context and checkable evidence possible. TLDR-G started in February 2026 in
+          Sweden.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="company" class="band">
+    <div class="wrap">
+      <h2>Company facts, contact, and business model</h2>
+      <dl class="doc-facts">
+        <div class="doc-fact">
+          <dt>Operator and jurisdiction</dt>
+          <dd>Built and operated from Sweden by founder Niclas Johansson. Jurisdiction: Sweden / EU.</dd>
+        </div>
+        <div class="doc-fact">
+          <dt>Security and data handling</dt>
+          <dd>Direct contact: <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G%20security%20%26%20trust">niclas@tldr-g.ai</a>.<br/>
+          <a href="https://calendar.app.google/UdWiMQgksRuur9eb9" target="_blank" rel="noopener">Book a 30-minute walkthrough</a>.</dd>
+        </div>
+        <div class="doc-fact">
+          <dt>How we make money</dt>
+          <dd>Free for one person, paid for organizations. TLDR-G Desktop is permanently free for
+          individual use, and the open SDK and offline verifier are Apache-2.0. Organizations pay
+          for fixed-fee Knowledge Health Audits, scoped pilots, and the upcoming TLDR-G Server
+          (planned for v0.5). The engine itself is closed-source and runs on your own hardware.</dd>
+        </div>
+        <div class="doc-fact">
+          <dt>Website privacy</dt>
+          <dd><code>tldr-g.ai</code> uses cookieless Umami analytics with no tracking cookies or
+          advertising trackers. Contact and release-update forms submit via Web3Forms. Please leave
+          out confidential information and documents.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="foot-grid">
+    <div>
+      <img class="lockup" src="../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="104" height="28" />
+      <p class="muted">The knowledge rendering engine. Built in Sweden 🇸🇪 · Runs on your machine.</p>
+    </div>
+    <div>
+      <p class="muted">Connect</p>
+      <a href="https://github.com/niclasj79/tldr-g">GitHub</a><br/>
+      <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G">Email: niclas@tldr-g.ai</a>
+    </div>
+    <div>
+      <p class="muted">Read</p>
+      <a href="../">Product</a><br/>
+      <a href="../organizations/">Organizations</a><br/>
+      <a href="../organizations/sv/" hreflang="sv" lang="sv">Organisationer (SV)</a><br/>
+      <a href="../builders/">Builders</a><br/>
+      <a href="../learn/">Learn</a><br/>
+      <a href="./">Trust</a><br/>
+      <a href="../release-check/">Release Check</a>
+    </div>
+  </div>
+  <p class="muted small">© 2026 · Knowledge that flows without losing truth.</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vilket beslut gäller? | Knowledge Health Audit för organisationer | TLDR-G</title>
+<meta name="description" content="Se ett fiktivt exempel på hur ni kan spåra ett ändrat beslut, rätta hänvisningen och följa upp ändringen. Avgränsa en granskning av era dokument." />
+<link rel="canonical" href="https://tldr-g.ai/organizations/sv/" />
+<link rel="alternate" hreflang="en" href="../" />
+<link rel="stylesheet" href="../../style.css" />
+<link rel="stylesheet" href="audit.css" />
+<script defer src="../../assets/forms.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="47bce84d-5f64-42b6-a1a7-40ccbabeb622"></script>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg" />
+</head>
+<body class="fam-org audit-sv">
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="../../"><img class="lockup" src="../../brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
+    <nav lang="en">
+      <a href="../../">Product</a>
+      <a href="../">Organizations</a>
+      <a href="../../builders/">Builders</a>
+      <a href="../../learn/">Learn</a>
+      <a href="../../trust/">Trust</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero wrap">
+    <p class="eyebrow">För organisationer · <a href="../" hreflang="en" lang="en">English</a></p>
+    <h1>Vilket beslut gäller?</h1>
+    <p class="lede">Era dokument, rapporter och mötesanteckningar växer snabbt till en urskog av
+    gamla och nya beslut — och er AI kan citera protokollet ord för ord men ändå ge fel datum.
+    Med <span lang="en">Knowledge Health Audit</span> ser ni var gamla beslut lever kvar och vad
+    ni bör rätta först. Låt oss röja vägen. Vi läser dokumenten utan att ändra dem.</p>
+    <div class="cta">
+      <a class="btn" href="#exempel">Läs ett fiktivt exempel</a>
+      <a class="btn ghost" href="#omfattning">Se pris och omfattning</a>
+    </div>
+    <a href="exempel.pdf" type="application/pdf">Exempelrapport (PDF, 2 sidor)</a>
+  </section>
+
+  <article aria-label="Fiktiv exempelrapport för Hägervik Kredit">
+    <section class="daylight" id="exempel" aria-labelledby="fynd" tabindex="-1">
+      <div class="wrap">
+        <p class="folio">TLDR-G · Fiktivt exempel <span>1 / 2</span></p>
+        <h2 id="fynd">Lanseringsplanen pekar på ett ersatt beslut</h2>
+        <p>Den fiktiva långivaren Hägervik Kredit vill automatisera beräkningen av hur mycket
+        låntagaren har kvar att leva på (KALP). Lanseringsplanen hänvisar fortfarande till marsprotokollet.
+        Vilket kvartal gäller för lanseringen enligt besluten fram till den 9 maj 2025?</p>
+
+        <div class="decisions">
+          <div>
+            <h3>Tidigare beslut · <time datetime="2025-03-05">5 mars 2025</time></h3>
+            <p>Produktrådets protokoll, § 2</p>
+            <blockquote>”Den automatiska KALP-kontrollen flyttas från andra till <strong>fjärde kvartalet 2025</strong>.”</blockquote>
+          </div>
+          <div>
+            <h3>Gällande beslut · <time datetime="2025-05-09">9 maj 2025</time></h3>
+            <p>Beslutsloggen, post 2025-042</p>
+            <blockquote>”Den automatiska KALP-kontrollen prioriteras om till <strong>tredje kvartalet 2025</strong>.
+            Detta ersätter beslutet den 5 mars om fjärde kvartalet.”</blockquote>
+          </div>
+        </div>
+        <p class="source">Besluten återges i svensk översättning.
+        <span><a href="../../#minutes" hreflang="en">Marsprotokoll på engelska</a> ·
+        <a href="../../#decision-log" hreflang="en">Majbeslut på engelska</a></span></p>
+
+        <dl>
+          <dt>Granskarens bedömning</dt>
+          <dd><strong>Bekräftad felhänvisning.</strong> Majbeslutet ersätter uttryckligen marsbeslutet.
+          Tredje kvartalet gäller för planeringen.</dd>
+          <dt>Villkor som kvarstår</dt>
+          <dd>Före lansering ska teamet dokumentera gränsen för manuell prövning, informera sökande
+          om möjligheten till sådan prövning och spara gränsvärden och utfall för granskning.</dd>
+          <dt>Risk</dt>
+          <dd>Teamet kan boka in testningen ett kvartal för sent.</dd>
+          <dt>Ansvarig</dt>
+          <dd>Produktägaren för KALP hos Hägervik Kredit.</dd>
+          <dt>Föreslagen rättelse</dt>
+          <dd>Skriv ”Planerad lansering under tredje kvartalet 2025, förutsatt att alla tre villkor är uppfyllda.”
+          Länka till post 2025-042 och behåll villkoren i planen. Bevara marsprotokollet som historik.</dd>
+          <dt>Efterkontroll</dt>
+          <dd>Öppna den ändrade planen och följ länken. Kontrollera att kvartalet och alla tre villkoren
+          stämmer med majbeslutet. Om länken fortfarande går till mars är felet kvar.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section class="daylight" aria-labelledby="granser">
+      <div class="wrap">
+        <p class="folio">TLDR-G · Fiktivt exempel <span>2 / 2</span></p>
+        <h2 id="granser">Vad går att avgöra?</h2>
+        <p>Exemplet gäller en enda fråga i Hägervik Kredits lanseringsplan den 9 maj 2025.
+        Underlaget är planens hänvisning, produktrådets protokoll från den 5 mars och
+        beslutsloggens post 2025-042. Hela fallet är påhittat.</p>
+        <h3>Så bedömde granskaren uppgifterna</h3>
+        <dl>
+          <dt>Bekräftat</dt>
+          <dd>Planen använder ett beslut som har ersatts. Rättelsen är fortfarande öppen.</dd>
+          <dt>Avfärdat</dt>
+          <dd>Att marsprotokollet i sig skulle vara fel. Det återger det beslut som gällde då.</dd>
+          <dt>Okänt</dt>
+          <dd>Det framgår inte om villkoren uppfylldes eller om lanseringen blev av.
+          En ändrad plan saknas, så efterkontrollen har inte genomförts.</dd>
+        </dl>
+        <h3>Granskningens gränser</h3>
+        <dl>
+          <dt>Utelämnat</dt>
+          <dd>Övriga beslut, bilagor, e-post och senare versioner ingår inte.
+          Vi kan därför inte avgöra om samma hänvisning finns på fler ställen.</dd>
+          <dt>Granskningstid</dt>
+          <dd>Ingen tid har mätts. Exemplet visar hur en bedömning kan dokumenteras.</dd>
+          <dt>Vid uppföljning</dt>
+          <dd>Om den nya planen eller beslutsloggen inte går att läsa förblir utfallet okänt.
+          För att stänga ärendet behöver granskaren kunna bekräfta rättelsen.</dd>
+        </dl>
+        <p>Rapporten ger inget besked om regelefterlevnad och utgör ingen certifiering.</p>
+      </div>
+    </section>
+  </article>
+
+  <section class="wrap" id="omfattning" tabindex="-1">
+    <p class="eyebrow" lang="en">Knowledge Health Audit</p>
+    <h2>Vilka dokument använder ni i arbetet?</h2>
+    <p>Vi utgår från ett arbetsflöde och en samling på <strong>50–300 dokument</strong>.
+    När vi har bedömt att uppdraget passar och enats om omfattningen lämnar vi en offert
+    med ett fast pris på <strong>30 000–50 000 SEK</strong>.</p>
+    <p>Vi siktar på en första nulägesrapport ungefär en vecka efter att vi tagit emot
+    det överenskomna underlaget. Vi går tillsammans igenom källorna och en prioriterad lista
+    med förslag på rättelser. Ni gör ändringarna. Vi följer upp dem i en efterkontroll
+    som vi avgränsar tillsammans i förväg.</p>
+    <h3>Ta ett första samtal på 30 minuter</h3>
+    <p>Boka en tid direkt eller beskriv ert arbetsflöde, ungefär hur många dokument ni har och vilken
+    versionshistorik som finns. Bifoga inga dokument.</p>
+    <div class="cta">
+      <a class="btn" href="https://calendar.app.google/UdWiMQgksRuur9eb9" target="_blank" rel="noopener">Boka samtal (30 min)</a>
+      <a class="btn ghost" href="mailto:niclas@tldr-g.ai?subject=Knowledge%20Health%20Audit">Mejla niclas@tldr-g.ai</a>
+    </div>
+    <form class="contact-form" action="https://api.web3forms.com/submit" method="POST"
+          data-web3forms
+          data-sending="Skickar..."
+          data-success="Mottaget. Vi återkommer inom en arbetsdag."
+          data-error="Det gick inte att skicka just nu. Mejla niclas@tldr-g.ai direkt.">
+      <input type="hidden" name="access_key" value="7045bc90-3722-4be0-a388-e8b062660c83" />
+      <input type="hidden" name="subject" value="Knowledge Health Audit — förfrågan (SV)" />
+      <input type="hidden" name="from_name" value="tldr-g.ai Organisationer (SV)" />
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label>E-postadress
+        <input type="email" name="email" required autocomplete="email" placeholder="namn@organisation.se" />
+      </label>
+      <label>Arbetsflöde och ungefärligt antal dokument
+        <input type="text" name="workflow_and_volume" required placeholder="T.ex. styrande dokument och riktlinjer, ca 150 dokument" />
+      </label>
+      <label>Versionshistorik och vad ni vill kontrollera
+        <textarea name="version_history" placeholder="Var gamla versioner eller motstridiga beslut skapar osäkerhet. Skicka inga känsliga texter."></textarea>
+      </label>
+      <div class="form-actions">
+        <button class="btn" type="submit">Skicka förfrågan</button>
+        <span class="fineprint">Bifoga inga dokument.</span>
+      </div>
+      <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
+    </form>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p class="muted" lang="en">TLDR-G, the knowledge rendering engine · <a href="../../trust/">Trust</a></p>
+  <a href="../" lang="en" hreflang="en">Organizations in English</a>
+</footer>
+</body>
+</html>

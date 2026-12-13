@@ -7,21 +7,25 @@
 <meta name="description" content="The knowledge rendering engine, for documents that have to be right. Every answer shows the passages it used, where a later decision replaced an earlier one, and a signed receipt anyone can verify offline. Runs on your own hardware." />
 <link rel="canonical" href="https://tldr-g.ai/" />
 <link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="assets/decision-example.css" />
+<script defer src="assets/decision-example.js"></script>
+<script defer src="assets/forms.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="47bce84d-5f64-42b6-a1a7-40ccbabeb622"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://tldr-g.ai/" />
-<meta property="og:title" content="TLDR-G — answers you can check" />
-<meta property="og:description" content="Ask your own documents. See what each answer was based on, and verify it offline. Watch the three-minute demo." />
+<meta property="og:title" content="TLDR-G — The right document. The wrong decision." />
+<meta property="og:description" content="Know what matters. See what changed. Prove why. Every answer shows the passages it used, which decision applies, and a signed, offline-verifiable receipt." />
 <meta property="og:image" content="https://tldr-g.ai/og.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline Answers you can check." />
+<meta property="og:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline The right document. The wrong decision." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="TLDR-G — answers you can check" />
-<meta name="twitter:description" content="Ask your own documents. See what each answer was based on, and verify it offline. Watch the three-minute demo." />
+<meta name="twitter:title" content="TLDR-G — The right document. The wrong decision." />
+<meta name="twitter:description" content="Know what matters. See what changed. Prove why. Every answer shows the passages it used, which decision applies, and a signed, offline-verifiable receipt." />
 <meta name="twitter:image" content="https://tldr-g.ai/og.png" />
-<meta name="twitter:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline Answers you can check." />
+<meta name="twitter:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline The right document. The wrong decision." />
 <link rel="preload" href="fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin />
 </head>
 <body class="fam-home">
@@ -33,30 +37,24 @@
       <a href="organizations/">Organizations</a>
       <a href="builders/">Builders</a>
       <a href="learn/">Learn</a>
+      <a href="trust/">Trust</a>
     </nav>
   </div>
 </header>
 
 <main>
-  <!-- The landing page speaks to the person who answers for a body of documents (records,
-       quality, compliance, knowledge owners): the engine first, the free desktop app as the way
-       to try it (CMO pass, founder "all leans" 2026-12-10). The h1 is pinned by
-       tests/test_site_og_card.py and drawn into og.png: change both together. -->
   <div class="hero-band">
   <section class="hero wrap hero-split">
     <div class="hero-text">
     <p class="eyebrow">The knowledge rendering engine</p>
-    <h1>Answers you can check.</h1>
-    <p class="lede">
-      For people who answer for documents that have to be right: contracts, specifications,
-      policies, decisions. TLDR-G shows the passages each answer used, shows when a later document
-      replaced one, and <em>signs a receipt</em> anyone can verify offline. It runs on your
-      own hardware.
-    </p>
-    <p class="tagline">Know what matters. See what changed. Prove why.</p>
+    <h1>The right document. The wrong decision.</h1>
+    <p class="tagline"><span class="phrase">Know what matters.</span> <span class="phrase">See what changed.</span> <span class="phrase">Prove why.</span></p>
+    <p class="lede">Your AI quoted the March minutes perfectly. A decision in May changed the launch date.
+      Instead of dumping a stack of files on the table, TLDR-G selects the exact document parts that matter,
+      shows both decisions, and links <em>the line that connects them.</em></p>
     <div class="cta">
-      <a class="btn" href="#watch">Watch the 3-minute demo</a>
-      <a class="btn ghost" href="#install">Try it free on your machine</a>
+      <a class="btn" href="#problem">See the decision change</a>
+      <a class="btn ghost" href="organizations/">Explore the Knowledge Health Audit</a>
     </div>
     <p class="fineprint">Free desktop app for Windows · Runs on your hardware · With a local model nothing leaves it</p>
     </div>
@@ -69,21 +67,47 @@
   </section>
   </div>
 
+  <section id="problem" class="wrap decision-example" aria-labelledby="decision-question" tabindex="-1">
+    <p class="eyebrow">Hägervik Kredit · Fictional lender</p>
+    <h2 id="decision-question">When should the automated affordability check launch?</h2>
+    <fieldset hidden>
+      <legend>As of</legend>
+      <label><input type="radio" name="as-of" value="march" checked /> 5 March 2025</label>
+      <label><input type="radio" name="as-of" value="may" /> 9 May 2025</label>
+    </fieldset>
+    <div class="decision-answer" role="status" aria-atomic="true">
+      <p id="march"><strong>Q4 2025</strong> On 5 March, the council delayed the launch over
+        human review requirements and engineering capacity. <a href="#minutes">Read the March minutes</a></p>
+      <p id="may"><strong>Q3 2025</strong> By 9 May, the council had reversed the delay.
+        The March quote is still accurate, but the new schedule applies.
+        <a href="#decision-log">Read the May decision log</a></p>
+    </div>
+    <div class="decision-sources">
+      <article id="minutes" tabindex="-1">
+        <h3>Product Council minutes · § 2</h3>
+        <time datetime="2025-03-05">5 March 2025</time>
+        <blockquote>“Decision: the automated affordability check is deprioritized from Q2 to Q4 2025.”</blockquote>
+      </article>
+      <article id="decision-log" tabindex="-1">
+        <h3>Decision Log · 2025-042</h3>
+        <time datetime="2025-05-09">9 May 2025</time>
+        <blockquote>“Decision: Automated affordability check (KALP-automation) re-prioritized to Q3 2025.
+          <mark>Supersedes: decision of 2025-03-05 (deprioritize to Q4 2025).</mark>”</blockquote>
+      </article>
+    </div>
+    <p class="muted">The May decision still requires three conditions to be met before release.</p>
+    <p class="decision-links">
+      <a href="#watch">Watch the 3-minute demo</a>
+      <a href="verify/">Verify a receipt</a>
+      <a href="#install">Try it free on your machine</a>
+    </p>
+  </section>
+
   <!-- The thesis line (founder, line A, 2026-12-11): the back register's one line on home,
        linking to the Ideas section inside Learn. Every word of it ships: a budget-capped render. -->
   <section class="wrap thesis">
     <p class="claim">A game engine never draws the whole world. TLDR-G never hands your AI the whole archive.
     <a href="learn/#ideas">Where the idea comes from</a></p>
-  </section>
-
-  <section id="problem" class="wrap band">
-    <h2>The right document. The wrong decision.</h2>
-    <p>
-      Finding a document that looks like the question is easy. The hard part is knowing which one
-      decides it. An AI assistant can quote last year's decision perfectly, and nobody can show
-      afterwards what it was given.
-    </p>
-    <p>TLDR-G gives you the answer and three ways to check it.</p>
   </section>
 
   <!-- The demo film (draft 5, 2026-11-18). Self-hosted on purpose: no third-party player,
@@ -191,11 +215,11 @@
     </div>
     <div class="diptych">
       <figure>
-        <img src="receipt-valid.png" loading="lazy" alt="The offline verifier showing VALID: this file has not changed since it was signed." />
+        <img src="receipt-valid.png" width="1260" height="960" loading="lazy" alt="The offline verifier showing VALID: this file has not changed since it was signed." />
         <figcaption class="fineprint">VALID: nothing changed since it was signed.</figcaption>
       </figure>
       <figure>
-        <img src="receipt-invalid.png" loading="lazy" alt="The offline verifier showing INVALID after one word of the question was changed." />
+        <img src="receipt-invalid.png" width="1260" height="960" loading="lazy" alt="The offline verifier showing INVALID after one word of the question was changed." />
         <figcaption class="fineprint">INVALID: one word changed, and the check fails.</figcaption>
       </figure>
     </div>
@@ -220,40 +244,41 @@
     </div>
   </section>
 
-  <section id="yours" class="wrap">
-    <div class="split">
+  <section id="install" class="wrap">
+    <div id="yours" class="split">
       <div>
         <h2>Try it free on one document set</h2>
         <p>
           Bring one set of documents you need to get right: contracts, engineering specifications,
-          policies, a case file. The free desktop app is the quickest way to see the engine work on
-          your own material.
+          policies, a case file. Like a sharp executive assistant, TLDR-G does not dump a pile on the
+          table — it selects the exact document parts that matter, flags where a later decision
+          replaced an earlier one, and traces every line back to its source.
         </p>
         <p>
-          It runs on your hardware, and the app shows on every page where your evidence is sent.
-          Answers come from a local model or a cloud model you choose. Or take just the evidence,
-          with no model at all.
+          It runs on your hardware, and the app shows on every page where your evidence goes.
+          Answers come from a local model or a cloud model you choose — or take just the selected
+          document parts and signed receipt, with no model at all.
         </p>
       </div>
       <!-- Mood artwork: sovereign cube. -->
       <img class="mood" src="sovereign-cube.webp" width="876" height="656" loading="lazy"
            alt="A small glass cube on a dark desk, holding a miniature city of document stacks lit gold from within">
     </div>
-  </section>
-
-  <section id="install" class="wrap band">
-    <h2>Get it</h2>
     <div class="grid">
       <div class="card">
         <h3>Download free (Windows)</h3>
         <p>The desktop app, plus an MCP server and an HTTP API for your own AI tools.</p>
-        <p class="fineprint"><strong>Requirements (v0.3.3):</strong> Windows 10/11 (64-bit). A recent NVIDIA GPU with at least 4&nbsp;GB of memory is recommended; it also runs on the CPU alone, more slowly. 16&nbsp;GB RAM recommended. About 12&nbsp;GB of free disk, including about 4.6&nbsp;GB of models that download once on first launch.</p>
+        <details class="req-details">
+          <summary>System requirements (v0.3.3)</summary>
+          <p class="fineprint">Windows 10/11 (64-bit). A recent NVIDIA GPU with at least 4&nbsp;GB of memory is recommended; it also runs on the CPU alone, more slowly. 16&nbsp;GB RAM recommended. About 12&nbsp;GB of free disk, including about 4.6&nbsp;GB of models that download once on first launch.</p>
+        </details>
         <p><a class="btn small" href="https://github.com/niclasj79/tldr-g/releases">Download free</a></p>
       </div>
       <div class="card">
         <h3>See it on your documents first</h3>
-        <p>A thirty-minute call: you bring the workflow, we show you the answers and the checks.</p>
-        <p><a class="btn small ghost" href="mailto:niclas@tldr-g.ai?subject=TLDR-G%20demo">Email Niclas</a></p>
+        <p>A 30-minute walkthrough: you bring the workflow, we show you the answers and the checks.</p>
+        <p><a class="btn small ghost" href="https://calendar.app.google/UdWiMQgksRuur9eb9" target="_blank" rel="noopener">Book a 30-minute call</a></p>
+        <p class="fineprint">Or email <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G%20demo">niclas@tldr-g.ai</a>.</p>
       </div>
     </div>
     <p class="fineprint">Developers: the <a href="https://github.com/niclasj79/tldr-g">open SDK</a> (Apache-2.0) has the receipt formats and the offline verifier. Setup guides are on the <a href="learn/">Learn</a> page.</p>
@@ -262,13 +287,22 @@
   <section id="updates" class="wrap">
     <h2>Follow the releases</h2>
     <p>New releases and what they change, a few times a year. Read the
-      <a href="https://github.com/niclasj79/tldr-g/releases">release notes</a>, or leave your email.</p>
-    <!-- Email capture (Airtable Waitlist form). -->
-    <iframe class="airtable-embed signup-embed"
-            src="https://airtable.com/embed/appDSTEUZRTgUVZFL/pagloT2rd7D50c4Jw/form"
-            title="Release updates: email signup"
-            frameborder="0" width="100%" height="533"
-            style="background: transparent; border: 1px solid var(--line); border-radius: 12px;"></iframe>
+      <a href="https://github.com/niclasj79/tldr-g/releases">release notes</a>, or leave your email below.</p>
+    <form class="signup" action="https://api.web3forms.com/submit" method="POST"
+          data-web3forms
+          data-sending="Subscribing..."
+          data-success="You are on the list for release updates."
+          data-error="Could not submit right now. Please email niclas@tldr-g.ai directly.">
+      <input type="hidden" name="access_key" value="7045bc90-3722-4be0-a388-e8b062660c83" />
+      <input type="hidden" name="subject" value="TLDR-G release updates signup" />
+      <input type="hidden" name="from_name" value="tldr-g.ai release updates" />
+      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <label class="hp" for="updates-email">Email address</label>
+      <input id="updates-email" type="email" name="email" required autocomplete="email"
+             placeholder="you@organization.com" aria-label="Email address for release updates" />
+      <button class="btn" type="submit">Notify me</button>
+      <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
+    </form>
     <p class="fineprint">No spam: your email is used only for release updates, and you can
       unsubscribe anytime.</p>
   </section>
@@ -290,6 +324,7 @@
       <a href="organizations/">Organizations</a><br/>
       <a href="builders/">Builders</a><br/>
       <a href="learn/">Learn</a><br/>
+      <a href="trust/">Trust</a><br/>
       <a href="release-check/">Release Check</a><br/>
       <a href="https://github.com/niclasj79/tldr-g/releases">Release notes</a>
     </div>
