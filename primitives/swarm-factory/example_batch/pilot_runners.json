@@ -1,0 +1,10 @@
+{
+  "runners": [
+    {"id": "claude-code", "family": "anthropic", "model": "your-anthropic-model", "effort": "high",
+     "command": ["claude", "-p", "{prompt}"]},
+    {"id": "codex", "family": "openai", "model": "your-openai-model", "effort": "medium",
+     "command": ["codex", "exec", "{prompt}"]},
+    {"id": "gemini-cli", "family": "google", "model": "your-google-model",
+     "command": ["gemini", "{prompt}"]}
+  ]
+}

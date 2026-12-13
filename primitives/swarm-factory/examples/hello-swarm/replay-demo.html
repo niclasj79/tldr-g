@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Swarm replay</title>
+<style>
+body.dark { background:#141414; color:#f2f2f2; font:16px sans-serif; margin:1.5rem; }
+.controls { display:flex; gap:.75rem; align-items:center; margin-bottom:1rem; }
+.board { display:flex; gap:1rem; }
+.col { flex:1; border:1px solid #555; min-height:10rem; padding:.5rem; }
+.card { background:#243044; margin:.4rem 0; padding:.4rem; }
+</style>
+</head>
+<body class="dark">
+<div class="controls">
+<button id="play" type="button">Play</button>
+<button id="pause" type="button">Pause</button>
+<button id="step" type="button">Step</button>
+<label>speed <input id="speed" type="range" min="1" max="5" value="1"></label>
+<label>scrubber <input id="scrubber" type="range" min="0" value="0"></label>
+</div>
+<div class="board">
+<section class="col" id="open"><h2>Open</h2></section>
+<section class="col" id="active"><h2>Active</h2></section>
+<section class="col" id="review"><h2>Review</h2></section>
+<section class="col" id="done"><h2>Done</h2></section>
+</div>
+<pre id="log"></pre>
+<script>
+const TRACE = [{"id": "TASK-01", "column": "active", "note": "claimed"}, {"id": "TASK-02", "column": "active", "note": "claimed in parallel"}, {"id": "TASK-01", "column": "review", "note": "cycle 1 changes requested: Important holdout edit"}, {"id": "TASK-01", "column": "active", "note": "cycle 2 fix"}, {"id": "TASK-01", "column": "done", "note": "cycle 2 accept"}, {"id": "TASK-02", "column": "done", "note": "accept"}, {"id": "TASK-03", "column": "done", "note": "unblocked, then accept"}];
+const scrubber = document.getElementById("scrubber");
+scrubber.max = String(Math.max(TRACE.length - 1, 0));
+let cursor = 0;
+let timer = null;
+function render() {
+  for (const name of ["open", "active", "review", "done"]) {
+    const node = document.getElementById(name);
+    node.innerHTML = "<h2>" + name + "</h2>";
+  }
+  const seen = {};
+  TRACE.slice(0, cursor + 1).forEach((event) => { seen[event.id] = event; });
+  Object.values(seen).forEach((event) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.textContent = event.id + " — " + event.note;
+    document.getElementById(event.column).appendChild(card);
+  });
+  document.getElementById("log").textContent = TRACE[cursor] ? TRACE[cursor].note : "";
+  scrubber.value = String(cursor);
+}
+function step() {
+  cursor = Math.min(TRACE.length - 1, cursor + 1);
+  render();
+}
+document.getElementById("step").addEventListener("click", step);
+document.getElementById("play").addEventListener("click", () => {
+  if (timer) return;
+  timer = setInterval(step, 800 / Number(document.getElementById("speed").value));
+});
+document.getElementById("pause").addEventListener("click", () => {
+  clearInterval(timer);
+  timer = null;
+});
+scrubber.addEventListener("input", () => {
+  cursor = Number(scrubber.value);
+  render();
+});
+render();
+</script>
+</body>
+</html>

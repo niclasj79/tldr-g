@@ -1,0 +1,8 @@
+{
+  "runners": [
+    {"id": "claude-code", "family": "anthropic", "command": ["claude", "-p", "{prompt}"]},
+    {"id": "codex", "family": "openai", "command": ["codex", "exec", "{prompt}"]},
+    {"id": "gemini-cli", "family": "google", "command": ["gemini", "{prompt}"]},
+    {"id": "aider-deepseek", "family": "deepseek", "command": ["aider", "--model", "deepseek", "{prompt}"]}
+  ]
+}

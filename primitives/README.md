@@ -4,11 +4,20 @@ Small pieces of method extracted from building TLDR-G, published because they ar
 
 Take a file, take a rule, take the whole directory. Apache-2.0.
 
-| Bundle | What it is | Size |
-|---|---|---|
-| [`content-addressing/`](content-addressing/) | Hash the content, not the checkout. And hash identifiers that survive an algorithm migration. | ~170 lines, zero deps |
-| [`open-core-boundary/`](open-core-boundary/) | Prove that everything your published repo imports is actually in your published repo. | ~230 lines, stdlib only |
-| [`agent-harness/`](agent-harness/) | Research Factory starter kit: task contract, verdict/dead-ends/pre-reg templates, render-not-journal scaffold, five reactive disciplines, plus `work_items.py` and `doc_budget_check.py`. | docs + 2 stdlib tools |
+| Bundle | What it is | License | Size |
+|---|---|---|---|
+| [`content-addressing/`](content-addressing/) | Hash the content, not the checkout. And hash identifiers that survive an algorithm migration. | Apache-2.0 | ~170 lines, zero deps |
+| [`open-core-boundary/`](open-core-boundary/) | Prove that everything your published repo imports is actually in your published repo. | Apache-2.0 | ~230 lines, stdlib only |
+| [`agent-harness/`](agent-harness/) | Research Factory starter kit: task contract, verdict/dead-ends/pre-reg templates, render-not-journal scaffold, five reactive disciplines, plus `work_items.py` and `doc_budget_check.py`. | Apache-2.0 | docs + 2 stdlib tools |
+| [`swarm-factory/`](swarm-factory/) | Multi-model Swarm Factory starter kit: Markdown work graph, atomic claims, cross-family review, scope/holdout gate, external Release Check interop, routing scorecard, and offline replay demo. | Apache-2.0 | stdlib only + replay HTML |
+
+### Modular composable system
+
+Three pieces work standalone or chain end-to-end with zero engine dependency (all Apache-2.0):
+
+1. **Research Factory** ([`agent-harness/`](agent-harness/), Apache-2.0) — challenge premises, lock kill-bars, record verdicts that change a plan.
+2. **Swarm Factory** ([`swarm-factory/`](swarm-factory/), Apache-2.0) — turn plan changes into disjoint Markdown work items, build in isolated worktrees, enforce scope/holdouts and cross-family peer review.
+3. **Release Check** ([`niclasj79/release-check`](https://github.com/niclasj79/release-check), Apache-2.0) — run deterministic rules over Git, ADRs, SARIF, JUnit, and manifests to produce a `GO / HOLD / NO_GO` verdict and offline-verifiable signed receipt.
 
 Each carries the specific incident that produced it. That is deliberate: a rule with a story attached gets followed, and a rule that reads as generic best practice gets skimmed.
 
@@ -24,7 +33,7 @@ Each carries the specific incident that produced it. That is deliberate: a rule 
 pytest primitives/
 ```
 
-62 tests across all three bundles. Each is named for the failure it prevents rather than the function it calls.
+75 tests across all four bundles. Each is named for the failure it prevents rather than the function it calls.
 
 ## Why these and not others
 
