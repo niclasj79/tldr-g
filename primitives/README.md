@@ -10,11 +10,13 @@ Take a file, take a rule, take the whole directory. Apache-2.0.
 | [`open-core-boundary/`](open-core-boundary/) | Prove that everything your published repo imports is actually in your published repo. | Apache-2.0 | ~230 lines, stdlib only |
 | [`agent-harness/`](agent-harness/) | Research Factory starter kit: task contract, verdict/dead-ends/pre-reg templates, render-not-journal scaffold, five reactive disciplines, plus `work_items.py` and `doc_budget_check.py`. | Apache-2.0 | docs + 2 stdlib tools |
 | [`swarm-factory/`](swarm-factory/) | Multi-model Swarm Factory starter kit: Markdown work graph, atomic claims, cross-family review, scope/holdout gate, external Release Check interop, routing scorecard, and offline replay demo. | Apache-2.0 | stdlib only + replay HTML |
+| [`verification-baseline/`](verification-baseline/) | Local-only engineering verification gap scanner: measures churn/test/AST/instruction exposure plus 12 vendor-neutral verification controls, exports a private HTML gap report and a closed-allowlist SHA-256 receipt with zero filenames or source code. | Apache-2.0 | single-file stdlib CLI |
 
 ### Modular composable system
 
-Three pieces work standalone or chain end-to-end with zero engine dependency (all Apache-2.0):
+Three pieces work standalone or chain end-to-end with zero engine dependency (all Apache-2.0), plus a local baseline scanner to measure your gap before and after:
 
+0. **Verification Baseline** ([`verification-baseline/`](verification-baseline/), Apache-2.0) — run locally on any repository (zero uploads, zero network) to see your verification exposure and 12-control coverage before you change a line.
 1. **Research Factory** ([`agent-harness/`](agent-harness/), Apache-2.0) — challenge premises, lock kill-bars, record verdicts that change a plan.
 2. **Swarm Factory** ([`swarm-factory/`](swarm-factory/), Apache-2.0) — turn plan changes into disjoint Markdown work items, build in isolated worktrees, enforce scope/holdouts and cross-family peer review.
 3. **Release Check** ([`niclasj79/release-check`](https://github.com/niclasj79/release-check), Apache-2.0) — run deterministic rules over Git, ADRs, SARIF, JUnit, and manifests to produce a `GO / HOLD / NO_GO` verdict and offline-verifiable signed receipt.
@@ -33,7 +35,7 @@ Each carries the specific incident that produced it. That is deliberate: a rule 
 pytest primitives/
 ```
 
-75 tests across all four bundles. Each is named for the failure it prevents rather than the function it calls.
+130 tests across all five bundles. Each is named for the failure it prevents rather than the function it calls.
 
 ## Why these and not others
 
