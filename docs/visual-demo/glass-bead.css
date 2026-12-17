@@ -1,0 +1,61 @@
+html{color-scheme:dark}
+.glass-hub{--glass-ink:#f3f1ea; --glass-muted:#b7c8da; --glass-warm:#f1ce95; --glass-line:#30455c; --max:1240px; background:#080e18; color:var(--glass-ink)}
+.glass-hub a:focus-visible{
+  outline:2px solid #f1ce95; outline-offset:4px;
+}
+.glass-header{border-bottom:1px solid #223348; background:#080e18}
+.glass-header .wrap{display:flex; align-items:center; justify-content:space-between; gap:12px 24px; flex-wrap:wrap}
+.glass-header .wrap{min-height:72px; padding-block:8px}
+.glass-header img{display:block; object-fit:contain}
+.glass-header nav{display:flex; gap:2px 24px; flex-wrap:wrap}
+.glass-header nav a{color:var(--glass-muted); display:inline-flex; align-items:center; min-height:36px; font-size:.9rem}
+.glass-header a:hover{color:var(--glass-ink)}
+.glass-masthead{
+  overflow:hidden;
+  border-bottom:1px solid #223348;
+  background:radial-gradient(ellipse at 74% 44%,#142e34 0%,#0b1821 42%,#080e18 76%);
+}
+.glass-intro.wrap{
+  display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);
+  align-items:center; gap:24px; padding-block:clamp(42px,4.4vw,64px);
+}
+.glass-intro .eyebrow{color:var(--glass-warm); margin-bottom:14px}
+.glass-intro h1{
+  font-family:Georgia,"Times New Roman",serif; font-size:clamp(2.9rem,5.8vw,5.3rem);
+  max-width:13ch; font-weight:400; line-height:.97; letter-spacing:-.058em; text-wrap:balance;
+}
+.glass-lede{font-size:clamp(1.06rem,1.6vw,1.29rem); line-height:1.5; max-width:38ch; color:#d5dfeb}
+.glass-intro .glass-button{margin-top:16px}
+.glass-button.btn{display:inline-flex; align-items:center; gap:15px; background:var(--glass-warm); border-radius:30px}
+.glass-studies.wrap{padding-block:64px 78px}
+.glass-studies h2{font-size:clamp(1.9rem,3.8vw,3.3rem); font-weight:550; letter-spacing:-.04em}
+.glass-cards{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px}
+.glass-card{
+  min-width:0; display:flex; flex-direction:column; color:var(--glass-ink); overflow:hidden;
+  border:1px solid var(--glass-line); border-radius:16px; background:linear-gradient(145deg,#132133,#0c1421 72%);
+}
+.glass-card:hover{border-color:#a6bbc9; text-decoration:none}
+.glass-card img{display:block; width:100%; height:auto; aspect-ratio:32/19; object-fit:cover; background:#081220; border-bottom:1px solid var(--glass-line)}
+.glass-card-copy{display:flex; flex:1; flex-direction:column; padding:22px}
+.glass-card h3{font-size:clamp(1.24rem,2vw,1.55rem); line-height:1.15; margin:0 0 12px}
+.glass-card p{color:var(--glass-muted); margin:0 0 12px; font-size:.94rem}
+.glass-card .glass-label{color:#a7e8e4; font:500 .75rem/1.5 "Geist Mono",monospace}
+.glass-card .glass-card-note{font-size:.84rem; padding-bottom:8px}
+.glass-card-action{color:var(--glass-warm); border-top:1px solid var(--glass-line); padding-top:13px; margin-top:auto; display:flex; justify-content:space-between; font-weight:600; font-size:.9rem}
+.glass-card:hover .glass-card-action{text-decoration:underline; text-underline-offset:4px}
+.glass-study-note{color:var(--glass-muted); margin:24px 0 0; font-size:.91rem}
+
+@media(max-width:900px){
+  .glass-cards{gap:12px}
+  .glass-card-copy{padding:16px}
+}
+@media(max-width:700px){
+  .glass-header nav{gap:0 14px}
+  .glass-intro.wrap{grid-template-columns:minmax(0,1fr); gap:5px; padding-block:32px 22px}
+  .glass-intro .living-sphere{max-width:440px}
+  .glass-cards{grid-template-columns:1fr; gap:16px}
+  .glass-card-copy{padding:20px}
+  .glass-studies.wrap{padding-block:40px 48px}
+}
+@media(max-width:360px){.glass-header nav{gap:0 10px}.glass-header nav a{font-size:.85rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

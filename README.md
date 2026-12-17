@@ -36,15 +36,16 @@ An **NVIDIA GPU is strongly recommended** for ingest — CPU-only works, but it'
 
 More detail, including what's still unsupported: [docs/FAQ.md](docs/FAQ.md).
 
-## See it: the visual demo (nothing to install)
+## Explore the [visual demo](https://tldr-g.ai/visual-demo/)
 
-**[tldr-g.ai/visual-demo](https://tldr-g.ai/visual-demo/) — the architecture with the hood up.** A corpus of documents drawn as terrain you can descend — continent, island, asset, passage — where brightness is **resolution**: how much of a node the engine actually paid for. The question sits in the command bar **unrun**, on purpose, because the first render should be your act rather than something that already happened before you arrived. Press it and you watch a resolution get chosen per node, a stated token budget get spent, and every choice accounted for afterwards — including the nodes the engine reached and **declined to pay for**, still drawn on the map, because omission is a budget decision and not a deletion. It's a static build: no server, no API key, no network. Source in [`visual-demo/`](visual-demo/); [`DEMO.md`](visual-demo/DEMO.md) is the guided walk for someone seeing it cold.
+Four interactive studies run in your browser.
 
-**Three things about it are true and worth saying before you click.** *The corpus is synthetic* — every document, entity, date and quote in it was manufactured by a seeded generator; the app stamps that on every response and shows it rather than filtering it out. Every figure on screen is a design concept, not a benchmark. *The engine behind it is not the engine* — the demo ships its own small in-process implementation of the same client seam the real engine serves, which is how the whole thing fits in a browser tab. *The signing key authenticates nothing* — a fixed keypair whose private half is printed in the source, published under a reserved `.example` domain that cannot be registered. It is there so a reviewer can verify a receipt offline and reproduce every byte of it, and for nothing else.
+- [World Mythology Atlas](https://tldr-g.ai/visual-demo/world-mythology/) maps 300 articles and 5,753 topic connections in a graph snapshot.
+- [Powers of Ten](https://tldr-g.ai/visual-demo/powers-of-ten/) follows a question from groups of documents down to individual passages.
+- [Resolution Inside the Horizon](https://tldr-g.ai/visual-demo/resolution-study/) lets you change the budget and read the complete context at each setting.
+- [Sphere to Graph Board](https://tldr-g.ai/visual-demo/sphere-to-board/) keeps a passage in view as you switch between two views of the graph.
 
-What is *not* synthetic is the instrument. The hashes are real SHA-256 over the verbatim bytes, the signatures are real Ed25519, verification runs locally — you do not ask the party that issued a receipt whether the receipt is good — and the *Break it on purpose* control mutates the real bytes and re-runs the demo's own verifier for real rather than flipping a badge, so an altered quote and an altered signature fail differently and the panel says which. A worthless key over a manufactured corpus is also the cleanest way to show the split the contracts in this repo insist on: tamper-evidence is something an envelope can prove by itself; **who signed it is not.** For that you resolve the signer — and this signer resolves to nothing, deliberately.
-
-> The demo's trust code is built to be worthless and is **not** the verifier. Its receipts are `visual-demo-trace-v1`, a shape of its own, and they do not interoperate with the artifacts specified in `docs/contracts/`. The real verifier is [`verify.html`](verify.html) and `tp-vrg-verify` — a separate implementation with a real identity.
+The atlas uses public articles. The other studies use fictional examples. All four run without a live engine and present no benchmark results.
 
 ## What's in this repo
 
@@ -54,7 +55,7 @@ What is *not* synthetic is the instrument. The hashes are real SHA-256 over the 
 - **[`verify.html`](verify.html) — verify with nothing installed.** One self-contained file: open it in any browser, drop in a receipt, get a verdict. No Python, no install, no network — it works offline from a `file://` URL, because there is no server to talk to. This is the one to hand to a lawyer, an auditor, or a procurement reviewer; the CLI is for people who already have a terminal open.
 - **[Agent quickstart](docs/MCP-QUICKSTART.md)** — wire `tldr-g-mcp` into Claude Desktop, Cursor, or your own client in about five minutes, and have your agent hand back a signed receipt anyone can check.
 - **Provenance audit** — `tools/provenance_audit.py`: a stdlib-only tool that checks every cited snippet in a render trace actually exists in the source — the "no hallucinated citations" proof.
-- **[`visual-demo/`](visual-demo/)** — the source for the demo above, and the scripts that check its own claims (`node scripts/verify-trust.mjs` rebuilds the corpus, signs a trace, tampers with real bytes, and exits non-zero if a figure drifted).
+- **[Visual demo](docs/visual-demo/)** — four browser studies and their [shared assets](docs/assets/).
 - **[`primitives/`](primitives/) — the method drop.** Small self-contained pieces extracted from building the engine, useful on their own: content-addressing hygiene (hash the content, not the checkout), the AST scanner that proves an open-core boundary holds, and the Research Factory agent-harness starter kit (task contracts, verdict/dead-ends/pre-registration templates, render-not-journal scaffold, five reactive disciplines, a markdown-native work-items CLI, and a context-budget/doc-consistency linter). Zero dependencies, each carrying the incident that produced it.
 
 ## Why provenance + attestation are front-and-centre

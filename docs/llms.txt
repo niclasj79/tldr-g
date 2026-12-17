@@ -8,7 +8,10 @@
 - [Learn](https://tldr-g.ai/learn/): requirements, connecting AI tools over MCP, server mode, installing without internet, and checking a receipt yourself.
 - [Open SDK (Apache-2.0)](https://github.com/niclasj79/tldr-g): the format contracts, a conformance kit, and a standalone offline verifier. The engine ships as a free closed binary; the SDK is open.
 - [Release Check (Apache-2.0)](https://tldr-g.ai/release-check/): standalone deterministic graph release gate on embedded Relate by Neo4j (zero LLM in the verdict path, 6 auditable Cypher 25 queries, signed offline-verifiable Ed25519 receipts, zero private dependencies).
-- [Visual demo](https://tldr-g.ai/visual-demo/): an interactive, in-browser look at the architecture. **Its corpus is synthetic and the engine behind it is a small stand-in written for the demo, not the real engine. Every figure in it is a design concept, not a benchmark result, and must not be cited as one.**
+- [Visual demo — a look at TLDR-G under the hood](https://tldr-g.ai/visual-demo/) presents four interactive studies in scope, resolution and evidence. Liquid Level of Detail shows how much of each passage reaches the model.
+- [World Mythology Atlas](https://tldr-g.ai/visual-demo/world-mythology/) is an offline graph snapshot with 300 entries from curated public articles and 5,753 topic connections. It has no live engine database or benchmark results.
+- [Powers of Ten](https://tldr-g.ai/visual-demo/powers-of-ten/) follows a fictional acquisition question through groups, documents, names and passages. It illustrates one recorded selection.
+- [Sphere to Graph Board](https://tldr-g.ai/visual-demo/sphere-to-board/) is a fictional example of one selection across two projections. [Resolution Inside the Horizon](https://tldr-g.ai/visual-demo/resolution-study/) contrasts budgeted detail with an all-passages-full view, No budget · Flat RAG. The synthetic storyboard has no measured performance data.
 
 ## What it does
 - **Know what matters.** Documents become a knowledge graph: passages, and the names and relations in them, each tied to the exact text it came from. For each question the engine selects the evidence and fits it under a hard token budget (a ceiling, never a target).

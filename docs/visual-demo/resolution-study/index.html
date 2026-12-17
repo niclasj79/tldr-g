@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8EDbQjBSkKn2a6kKPqOnQT1gIR5D+QXwYX9dIlUwU8k='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An interactive storyboard contrasting Liquid Level of Detail with passing every retrieved passage in full.">
+<title>Resolution Inside the Horizon · TLDR-G</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --ink: #f5f4ed;
+    --muted: #becddd;
+    --line: #395568;
+    --mint: #a4f5e1;
+    --gold: #ffd194;
+    --mono: ui-monospace, Consolas, monospace;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: radial-gradient(ellipse at 29% 42%, #142e3c, transparent 62%), #09111c;
+    color: var(--ink);
+    font: 16px/1.5 system-ui, sans-serif;
+  }
+  .wrap { width: min(100% - clamp(28px, 8vw, 112px), 1260px); margin-inline: auto; }
+  a { color: inherit; text-underline-offset: .23em; }
+  a:hover, summary:hover { color: var(--gold); }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+  header {
+    display: grid; grid-template-columns: 1.15fr .85fr; align-items: end;
+    gap: 14px 54px; padding-block: clamp(32px, 4vw, 54px) 25px;
+  }
+  h1, h2, h3, p { margin: 0; }
+  .study-scope { color: var(--gold); font: .78rem/1.5 var(--mono); margin-bottom: 10px; }
+  h1 { font: 400 clamp(2.55rem, 5vw, 4.65rem)/.98 var(--serif); letter-spacing: -.05em; max-width: 13ch; }
+  .intro { color: var(--muted); max-width: 44ch; padding-bottom: 4px; }
+  .workspace {
+    display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, .86fr);
+    grid-template-areas: "map budget" "map inspect" "map compare"; grid-template-rows: auto auto 1fr;
+    align-items: start; gap: 20px clamp(24px, 4vw, 60px); padding-block: 18px 45px;
+  }
+  .budget-controls, .inspector, .comparison { min-width: 0; }
+  .budget-controls { grid-area: budget; border-top: 1px solid var(--line); padding-top: 12px; }
+  .budget-controls label {
+    display: block; color: var(--mint); font-weight: 580;
+    font-size: clamp(1.7rem, 3.2vw, 2.5rem); line-height: 1.1; letter-spacing: -.04em; margin: 3px 0 2px;
+  }
+  .budget-controls[data-flat="true"] label { color: var(--gold); }
+  input[type="range"] { display: block; width: 100%; margin: 5px 0 7px; height: 28px; accent-color: #9decd9; cursor: pointer; }
+  input[type="range"]:focus-visible { outline-offset: 1px; border-radius: 6px; }
+  [data-flat="true"] input[type="range"] { accent-color: #ffd194; }
+  .stops {
+    display: grid; grid-template-columns: repeat(4, 1fr) 0; align-items: center;
+    padding-inline: 8px; color: var(--muted); font: 500 .82rem/1.4 system-ui, sans-serif;
+    container-type: inline-size;
+  }
+  .stops span { width: max-content; white-space: nowrap; transform: translateX(-50%); }
+  .stops span:first-child { transform: translateX(-8px); }
+  .stops span:last-child { transform: translateX(calc(8px - 100%)); color: var(--gold); }
+  @container (max-width: 340px) { .stops span { font-size: .7rem; } }
+  .stops span:empty, #choices button:empty::before {
+    content: ""; display: block; width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+  }
+  .stops span:empty { opacity: .7; }
+  #summary { color: var(--muted); font-size: .93rem; margin-top: 10px; }
+  #summary strong { color: var(--ink); }
+  .map {
+    grid-area: map; min-width: 0; margin: 0; padding: 12px clamp(8px, 2vw, 22px) 16px;
+    border: 1px solid var(--line); border-radius: 20px;
+    background:
+      radial-gradient(ellipse at 50% 50%, #1a586250 0%, transparent 58%),
+      radial-gradient(ellipse at 50% 0%, #142f45, #0b1623 77%);
+  }
+  .map[data-flat="true"] {
+    border-color: #9b613d;
+    background:
+      radial-gradient(ellipse at 50% 49%, #ae512c80 0%, transparent 56%),
+      radial-gradient(ellipse at 50% 0%, #3b2a36, #171823 77%);
+  }
+  .map figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 3px 16px; padding-inline: 5px; }
+  .map figcaption span { color: var(--muted); font-size: .83rem; }
+  #stage {
+    position: relative; isolation: isolate; aspect-ratio: 1; width: min(100%, 495px);
+    margin: 0 auto; container-type: inline-size;
+  }
+  .rings, .rings i, .lens, .lens-copy { position: absolute; inset: 0; pointer-events: none; }
+  .rings i {
+    inset: var(--inset); border: 1px solid #6799ab56; border-radius: 50%;
+    box-shadow: inset 0 0 22px #6091bb0b;
+  }
+  .rings span {
+    display: block; position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%);
+    padding: 1px .42em; border-radius: 6px; white-space: nowrap;
+    font: 550 clamp(.625rem, 3.25cqi, .8rem)/1.08 var(--mono); letter-spacing: .025em;
+    text-transform: uppercase; color: #d3e5ee; background: #102032;
+  }
+  .rings i:last-child span { color: var(--mint); }
+  [data-flat="true"] .rings span { background: #351f26; color: #f3c797; }
+  .rings i:first-child { border-style: dashed; }
+  .rings i:last-child { border-color: #a4f5e18f; }
+  [data-flat="true"] .rings i { border-color: #f9ac6a48; }
+  [data-flat="true"] .rings i:last-child { border-color: #ffcd8c; box-shadow: 0 0 22px #ffae6680, inset 0 0 22px #f69c4e60; }
+  .lens {
+    inset: 37%; border: 1px solid #b1f5ed; border-radius: 50%;
+    color: #e6fffb; background:
+      radial-gradient(ellipse at 29% 19%, #dcffff72, transparent 24%),
+      radial-gradient(circle at 54% 46%, #0c303e 35%, #195a68 65%, #aaf2f0 100%);
+    box-shadow: inset 0 -12px 17px #76dedc35, 0 0 23px #72ebe87a, 0 0 80px #47cbb847;
+  }
+  .lens-copy {
+    display: grid; place-content: center; text-align: center;
+    z-index: 3; color: #effffa; text-shadow: 0 1px 5px #071722;
+  }
+  .lens-copy strong { font: 400 clamp(1.6rem, 8.6cqi, 2.9rem)/1 var(--serif); }
+  .lens-copy small { font: clamp(.52rem, 2cqi, .75rem)/1.5 var(--mono); color: #ccf9f2; margin-top: 3px; }
+  [data-flat="true"] .lens {
+    background: radial-gradient(ellipse at 28% 22%, #ffe1aa86, transparent 32%),
+      radial-gradient(circle at 52% 47%, #663120 30%, #b05b2d 66%, #ffeeae 100%);
+    border-color: #ffe0aa; box-shadow: inset 0 0 25px #ff9a4f99, 0 0 35px #ff9b40bd, 0 0 90px #ff823673;
+  }
+  [data-flat="true"] .lens-copy small { color: #fff0d6; }
+  .orbit {
+    position: absolute; left: 50%; top: 50%; width: var(--radius); height: 0;
+    transform: rotate(var(--angle)); transform-origin: left center; transition: width 420ms ease;
+  }
+  .orbit::before {
+    content: ""; position: absolute; inset: -1px 0 auto 10cqi; height: 2px;
+    background: linear-gradient(90deg, transparent 15%, var(--beam) 75%, #fffd);
+    box-shadow: 0 0 9px var(--beam); opacity: .8;
+  }
+  .orbit[data-resolution="out"]::before { display: none; }
+  .orbit[data-resolution="pointer"]::before {
+    opacity: .52; background: repeating-linear-gradient(90deg, transparent 0 5px, var(--beam) 5px 8px);
+  }
+  .orbit[data-kind="current"], .key i { --beam: #94f4e3; --core: #0a5666; }
+  .orbit[data-kind="earlier"], .key .earlier { --beam: #ffc287; --core: #743837; }
+  .orbit[data-kind="condition"], .key .condition { --beam: #d3b9ff; --core: #523985; }
+  .orbit[data-kind="background"], .key .background { --beam: #b7c8e0; --core: #405673; }
+  [data-flat="true"] .orbit::before {
+    background: linear-gradient(90deg, #ffcc80, #ff9b58, var(--beam)); box-shadow: 0 0 12px #ffb26b;
+  }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .bead {
+    position: absolute; z-index: 2; top: 0; right: 0; width: clamp(24px, 7.65cqi, 39px); aspect-ratio: 1;
+    transform: translate(50%, -50%) rotate(calc(-1 * var(--angle)));
+    display: grid; place-items: center; padding: 0;
+    color: #fff; font: 650 clamp(.65rem, 2.7cqi, .9rem)/1 var(--mono);
+    text-shadow: 0 1px 3px #000, 0 0 4px #000;
+    border-radius: 50%; border: 1px solid var(--beam);
+    background:
+      radial-gradient(ellipse at 26% 21%, #fffc 1%, #fffa 8%, transparent 23%),
+      radial-gradient(ellipse at 72% 81%, var(--beam), transparent 31%),
+      radial-gradient(circle at 49% 45%, var(--core) 29%, var(--beam) 96%);
+    box-shadow: inset 1px 1px 3px #fff9, inset -1px -1px 4px var(--core), 0 0 12px color-mix(in srgb, var(--beam) 58%, transparent);
+  }
+  [data-resolution="out"] .bead { background: #182637; color: #c1ccdc; border-color: #778798; box-shadow: inset 0 0 10px #7f9abd28; }
+  .bead[aria-pressed="true"], .bead:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+  .orbit:has(.bead:focus-visible), .orbit:has(.bead[aria-pressed="true"]) { z-index: 2; }
+  .key { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 15px; padding: 0; margin: 0; list-style: none; color: var(--muted); font-size: .78rem; }
+  .key li { display: flex; gap: 5px; align-items: center; }
+  .key i { width: 8px; height: 8px; border-radius: 50%; background: var(--beam); box-shadow: 0 0 5px var(--beam); }
+  .inspector { grid-area: inspect; padding-top: 12px; border-top: 1px solid var(--line); }
+  .inspector .label { font: .74rem/1.4 var(--mono); color: var(--muted); }
+  #name { font-size: 1.05rem; font-weight: 630; margin: 4px 0 6px; color: var(--mint); }
+  #copy { color: var(--ink); font-size: .95rem; }
+  details { margin-top: 8px; }
+  summary { cursor: pointer; color: var(--muted); width: fit-content; padding-block: 5px; min-height: 32px; text-decoration: underline; text-underline-offset: 3px; font-size: .86rem; }
+  #full { padding: 8px 0 4px; color: var(--muted); font-size: .92rem; }
+  mark { color: #072a28; background: #b5f1df; }
+  .passage-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .passage-nav button { border: 1px solid #627d8b; border-radius: 999px; background: transparent; padding: 6px 12px; min-height: 34px; font-size: .83rem; }
+  .passage-nav button:hover { border-color: var(--mint); }
+  .read-context {
+    display: flex; align-items: center; justify-content: space-between; gap: .35rem 1rem;
+    flex-wrap: wrap; margin-top: 14px; padding: 12px 14px; border-radius: 9px;
+    background: #102c37; border: 1px solid #477579; text-decoration: none; color: var(--mint);
+    font-size: .91rem; font-weight: 600;
+  }
+  .read-context:hover { border-color: var(--mint); color: #effffb; }
+  .read-context small { color: #d0e6ea; font: .78rem/1.4 var(--mono); }
+  [data-flat="true"] .read-context { color: var(--gold); background: #382727; border-color: #ac8058; }
+  .context:target { min-height: calc(100svh - 7rem); }
+  .context { scroll-margin-block-start: 12px; padding: 28px 0 42px; border-top: 1px solid var(--line); }
+  .context-head, .reader-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+  .context-head h2 { font: 400 clamp(2rem,4vw,3rem)/1.1 var(--serif); letter-spacing: -.04em; }
+  .context-head a { color: var(--mint); font-size: .88rem; }
+  .reader-controls { margin: 20px 0 12px; }
+  #choices { display: flex; gap: 6px; max-width: 100%; }
+  #choices button {
+    background: #0f1d2b; color: #d1e1ea; border: 1px solid #436176; padding: 9px 14px;
+    font: 500 .86rem/1.45 var(--mono); border-radius: 7px;
+  }
+  #choices button:empty { flex: 0 0 42px; }
+  #choices button:empty::before { margin: auto; }
+  #choices button:hover { border-color: var(--mint); }
+  #choices button[aria-pressed="true"] { border-color: var(--mint); background: var(--mint); color: #05272a; }
+  #choices button:last-child[aria-pressed="true"] { border-color: var(--gold); background: var(--gold); }
+  #context-count { font: .85rem/1.5 var(--mono); color: var(--ink); }
+  .context-note { max-width: 80ch; font-size: .88rem; color: var(--muted); margin-bottom: 20px; }
+  #context-list { padding: 0; list-style: none; margin: 0; }
+  #context-list li {
+    display: grid; grid-template-columns: minmax(200px, .7fr) minmax(0, 2fr);
+    gap: 10px 24px; padding: 20px 0; border-top: 1px solid #294255;
+  }
+  #context-list h3 { font-size: 1rem; line-height: 1.4; font-weight: 580; }
+  #context-list small { display: block; margin-top: 4px; font: .79rem/1.4 var(--mono); color: var(--mint); }
+  #context-list p { max-width: 72ch; color: #e9f1f5; line-height: 1.65; }
+  #context-list .locator small, #context-list .locator p { color: var(--gold); }
+  @media (max-width: 640px) {
+    #context-list li { grid-template-columns: 1fr; }
+    #context-list h3 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
+    #choices { gap: 4px; }
+    #choices button { font: 500 .79rem/1.25 system-ui, sans-serif; padding: 6px; min-height: 42px; }
+    #choices button:empty { flex-basis: 36px; }
+  }
+  .comparison { grid-area: compare; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .comparison article { padding: 11px 12px 12px; border: 1px solid var(--line); border-radius: 10px; background: #0d1a26; }
+  .comparison article[aria-current="true"] { border-color: var(--mint); background: #142e38; }
+  .comparison article + article[aria-current="true"] { border-color: var(--gold); background: #392722; }
+  .comparison h2 { font-size: .9rem; line-height: 1.26; color: var(--mint); margin-bottom: 6px; }
+  .comparison article + article h2 { color: var(--gold); }
+  .comparison p { font-size: .79rem; line-height: 1.42; color: var(--muted); }
+  .comparison .count { color: var(--ink); font: 650 .85rem/1.45 var(--mono); margin-bottom: 3px; }
+  footer { padding-block: 13px 27px; border-top: 1px solid var(--line); color: var(--muted); font-size: .82rem; }
+  noscript p { margin: 15px 0; }
+  @media (max-width: 790px) {
+    header { grid-template-columns: 1fr; }
+    .workspace { grid-template-columns: 1fr; grid-template-areas: "budget" "map" "inspect" "compare"; gap: 17px; }
+    h1 { max-width: none; }
+    .map { min-height: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { .orbit { transition: none; } }
+nav.study-nav {
+  box-sizing: border-box;
+  width: min(100% - clamp(28px, 8vw, 112px), 1260px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: auto;
+  min-height: 52px;
+  order: 0;
+  border-bottom: 1px solid #a0c2e13d;
+  font: 500 .875rem/1.4 system-ui, sans-serif;
+  letter-spacing: normal;
+}
+.study-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #c5d5e5;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.study-nav a:hover { color: #ffda96; }
+.study-nav a:focus-visible { outline: 2px solid #ffda96; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<nav class="study-nav" aria-label="Return links">
+  <a href="../">← Visual demo</a>
+  <a href="../../">Home</a>
+</nav>
+<main class="wrap">
+  <header>
+    <div>
+      <p class="study-scope">Synthetic storyboard — illustrative outcomes, not performance data.</p>
+      <h1>Resolution Inside the Horizon</h1>
+    </div>
+    <p class="intro">Is the launch still on for Q4? Move the budget slider to see which passages reach the model and in how much detail.</p>
+  </header>
+  <noscript><p>Enable JavaScript to move the budget slider and inspect the passages.</p></noscript>
+  <div class="workspace" id="workspace" hidden>
+    <div class="budget-controls">
+      <label for="budget">Illustrative budget</label>
+      <input id="budget" type="range" min="0" max="4" value="1" step="1" aria-describedby="summary">
+      <div class="stops" aria-hidden="true"><span>Small budget</span><span></span><span></span><span>Big budget</span><span>Flat RAG</span></div>
+      <p id="summary"><strong id="frame-name"></strong> <span id="frame-note"></span></p>
+      <a href="#context" class="read-context">
+        <span>Read full context <span aria-hidden="true">↓</span></span>
+        <small id="selection-count"></small>
+      </a>
+    </div>
+
+    <figure class="map" id="map" aria-labelledby="map-title">
+      <figcaption id="map-title"><strong>Passage map</strong><span>Select a bead. Closer to Q4 means more text.</span></figcaption>
+      <div id="stage">
+        <div class="rings" aria-hidden="true"></div>
+        <div class="lens" aria-hidden="true"></div>
+        <div class="lens-copy" aria-hidden="true"><strong>Q4?</strong><small id="lens-state">QUERY LENS</small></div>
+      </div>
+      <ul class="key" aria-label="Passage types">
+        <li><i aria-hidden="true"></i>Governing</li>
+        <li><i class="earlier" aria-hidden="true"></i>Superseded</li>
+        <li><i class="condition" aria-hidden="true"></i>Release condition</li>
+        <li><i class="background" aria-hidden="true"></i>Background</li>
+      </ul>
+    </figure>
+
+    <section class="inspector" aria-label="Pinned passage">
+      <p class="label">PINNED PASSAGE · WHAT THE MODEL SEES</p>
+      <div role="status" aria-atomic="true">
+        <h2 id="name"></h2>
+        <p id="copy"></p>
+      </div>
+      <details id="reader">
+        <summary>Inspect the whole source</summary>
+        <p id="full"></p>
+      </details>
+      <div class="passage-nav">
+        <button id="back" type="button">Previous passage</button>
+        <button id="next" type="button">Next passage</button>
+      </div>
+    </section>
+
+    <section class="comparison" aria-label="Compare the focused review and flat baseline">
+      <article id="focused">
+        <h2>TLDR-G Liquid Level of Detail</h2>
+        <p class="count" id="focused-count"></p>
+        <p id="focused-note"></p>
+      </article>
+      <article id="flat">
+        <h2>Flat RAG (No budget)</h2>
+        <p class="count" id="flat-count"></p>
+        <p>Every retrieved passage arrives in full, from the May decision to a room booking.</p>
+      </article>
+    </section>
+  </div>
+  <section id="context" class="context" aria-labelledby="context-heading" tabindex="-1" hidden>
+    <div class="context-head">
+      <h2 id="context-heading">Full rendered context</h2>
+      <a href="#budget">↑ Back to the map</a>
+    </div>
+    <div class="reader-controls">
+      <div id="choices" role="group" aria-label="Choose a context budget"></div>
+      <p id="context-count" role="status" aria-atomic="true"></p>
+    </div>
+    <p class="context-note">The text in each row is what the model gets. A pointer gives only the date and source. Numbers and headings match the passage map.</p>
+    <ol id="context-list" role="list"></ol>
+  </section>
+</main>
+<footer class="wrap">
+  The Hägervik Kredit story and budget views are authored examples. The flat view removes the selection budget for this sample. A model’s context limit still applies.
+</footer>
+<script>
+const passages = [
+  ["May decision", "current", "9 May 2025 · Decision log", "The automated affordability check moves to Q3 2025.", "This supersedes the 5 March decision that set Q4.", "All three release conditions still apply."],
+  ["March minutes", "earlier", "5 March 2025 · Product Council minutes", "The automated affordability check is pushed to Q4 2025.", "The council cites human review requirements and engineering capacity.", "The team will revisit the date after the compliance review."],
+  ["Routing rule", "condition", "22 April 2025 · Release conditions", "Document when an application must go to a human reviewer.", "Compliance needs the documented rule before release.", "The May decision carries this condition forward."],
+  ["Applicant notice", "condition", "22 April 2025 · Release conditions", "Tell applicants that they can request a human review.", "Include the notice in the applicant journey.", "The May decision carries this condition forward."],
+  ["Review records", "condition", "22 April 2025 · Release conditions", "Retain the review rules and outcomes for inspection.", "Make them available to the compliance team.", "The May decision carries this condition forward."],
+  ["Operations memo", "background", "28 April 2025 · Operations", "The payments migration is complete.", "The team can now return to launch preparation.", "Training slots are available during June."],
+  ["Risk memo", "background", "3 February 2025 · Risk", "The income model needs revalidation before launch.", "The team has scheduled an updated review.", "Risk will record the outcome in the project log."],
+  ["Vendor brochure", "background", "12 May 2025 · Sales brochure", "The vendor offers a Q4 deployment slot for its own affordability product.", "The offer covers onboarding and training.", "Indicative dates depend on booking availability."],
+  ["Calendar invite", "background", "13 May 2025 · Team calendar", "The next launch review is on Friday.", "Please read the agenda in advance.", "The meeting starts at 10:00."],
+  ["Duplicate draft", "background", "4 March 2025 · Draft agenda", "The draft recommends moving the launch to Q4.", "It was circulated for comment before the council met.", "The secretary will record the decision in the minutes."],
+  ["Expense receipt", "background", "6 May 2025 · Expenses", "The team bought coffee and bread for a workshop.", "The expense was approved.", "The amount was reimbursed in May."],
+  ["Room booking", "background", "14 May 2025 · Facilities", "Room Birch is reserved from 10:00 to 11:00.", "The room seats eight.", "Return the visitor badge at reception."]
+];
+const levels = [
+  { key: "out", label: "Left out", ring: "Left out", radius: 44.5, sentences: 0 },
+  { key: "pointer", label: "Pointer", ring: "Pointer", radius: 39, sentences: 0 },
+  { key: "one", label: "One sentence", ring: "1 sentence", radius: 33.5, sentences: 1 },
+  { key: "several", label: "Two sentences", ring: "2 sentences", radius: 28, sentences: 2 },
+  { key: "full", label: "FULL", ring: "Full", radius: 22.5, sentences: Infinity }
+];
+// Each frame is authored for this storyboard. Its entries are indices into levels.
+const frames = [
+  { budget: "Small budget", name: "Tight budget.", note: "The May clause and the routing condition get the text.", detail: [2,0,2,0,0,0,0,0,0,0,0,0] },
+  { budget: "Focused review", name: "Focused review.", note: "The older decision and all three release conditions come into view.", detail: [4,3,3,2,2,0,0,0,0,0,0,0] },
+  { budget: "Wide review", name: "Wide review.", note: "The governing chain is in full. Operations and risk get excerpts.", detail: [4,4,4,4,4,2,3,0,0,1,0,0] },
+  { budget: "Big budget", name: "Extended review.", note: "Background passages take up more of the view.", detail: [4,4,4,4,4,4,4,3,2,3,1,1] },
+  { budget: "No budget · Flat RAG", name: "No budget · Flat RAG.", note: "All 12 passages arrive in full at once.", detail: passages.map(() => 4), flat: true }
+];
+
+const el = id => document.getElementById(id);
+const budget = el("budget");
+const reader = el("reader");
+const stage = el("stage");
+const map = el("map");
+let pin = 0;
+
+const rings = stage.querySelector(".rings");
+levels.forEach(level => {
+  const ring = document.createElement("i");
+  ring.style.setProperty("--inset", (50 - level.radius) + "%");
+  const label = document.createElement("span");
+  label.textContent = level.ring;
+  ring.append(label);
+  rings.append(ring);
+});
+
+const stops = document.querySelectorAll(".stops span");
+const choices = frames.map((frame, index) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = stops[index].textContent;
+  button.setAttribute("aria-label", frame.budget);
+  button.addEventListener("click", () => {
+    budget.value = index;
+    paintFrame();
+  });
+  el("choices").append(button);
+  return button;
+});
+
+const orbits = passages.map(([name, kind], index) => {
+  const orbit = document.createElement("div");
+  orbit.className = "orbit";
+  orbit.dataset.kind = kind;
+  // Reserve the sector above the lens for the five ring labels, even in the flat view.
+  orbit.style.setProperty("--angle", (-52 + index * 284 / (passages.length - 1)) + "deg");
+
+  const bead = document.createElement("button");
+  bead.type = "button";
+  bead.className = "bead";
+  bead.textContent = index + 1;
+  bead.addEventListener("click", () => selectPassage(index));
+  orbit.append(bead);
+  stage.append(orbit);
+  return { orbit, bead, name };
+});
+
+function selectPassage(index) {
+  pin = (index + passages.length) % passages.length;
+  reader.open = false;
+  paintPassage(frames[Number(budget.value)]);
+}
+
+// The map, pinned passage and complete reader share one selection for each budget.
+function renderPassage(detail, index) {
+  const [name, , source, ...sentences] = passages[index];
+  const level = levels[detail];
+  const included = sentences.slice(0, level.sentences);
+  const text = level.key === "pointer" ? source : included.join(" ");
+  return { index, name, source, sentences, level, included, text };
+}
+
+function paintContext(frame) {
+  const visible = frame.detail.map(renderPassage).filter(row => row.level.key !== "out");
+  const pointers = visible.filter(row => row.level.key === "pointer").length;
+  const count = visible.reduce((n, row) => n + row.included.length, 0);
+  const summary = [count + " sentences"];
+  if (pointers) summary.push(pointers + (pointers === 1 ? " pointer" : " pointers"));
+  el("selection-count").textContent = summary.join(" · ");
+  el("context-count").textContent = [visible.length + " of " + passages.length + " passages", ...summary].join(" · ");
+  choices.forEach((button, index) => button.setAttribute("aria-pressed", String(frames[index] === frame)));
+
+  const rows = visible.map(({ index, name, level, text }) => {
+    const row = document.createElement("li");
+    row.value = index + 1;
+    const heading = document.createElement("h3");
+    heading.textContent = row.value + " · " + name;
+    const detail = document.createElement("small");
+    detail.textContent = level.key === "full" ? "Whole passage" : level.label;
+    if (level.key === "pointer") row.className = "locator";
+    heading.append(detail);
+    const copy = document.createElement("p");
+    copy.textContent = text;
+    row.append(heading, copy);
+    return row;
+  });
+  el("context-list").replaceChildren(...rows);
+}
+
+function paintPassage(frame) {
+  const { name, source, sentences, level, included, text } = renderPassage(frame.detail[pin], pin);
+  el("name").textContent = (pin + 1) + " · " + name + " / " + level.label;
+  el("copy").textContent = text || "No text or locator supplied.";
+
+  const pointer = level.key === "pointer";
+  const parts = [];
+  if (text) {
+    const highlight = document.createElement("mark");
+    highlight.textContent = text;
+    if (!pointer) parts.push(source + ". ");
+    parts.push(highlight, pointer ? ". " : " ");
+  } else {
+    parts.push(source + ". ");
+  }
+  el("full").replaceChildren(...parts, sentences.slice(included.length).join(" "));
+  orbits.forEach(({ bead }, index) => bead.setAttribute("aria-pressed", String(index === pin)));
+}
+
+function paintFrame() {
+  const frame = frames[Number(budget.value)];
+  const flat = String(Boolean(frame.flat));
+  budget.setAttribute("aria-valuetext", frame.budget);
+  el("frame-name").textContent = frame.name;
+  el("frame-note").textContent = frame.note;
+  budget.parentElement.dataset.flat = flat;
+  map.dataset.flat = flat;
+  el("lens-state").textContent = frame.flat ? "12 / 12 FULL" : "QUERY LENS";
+  el("focused").setAttribute("aria-current", String(!frame.flat));
+  const focus = frame.flat ? frames[1] : frame;
+  el("focused-count").textContent = focus.detail.filter(level => level > 0).length + " of " + passages.length + " in view";
+  el("focused-note").textContent = frame.flat
+    ? "The focused review includes both decisions and the three release conditions."
+    : "Each ring shows how much of a passage reaches the model at this budget.";
+  el("flat").setAttribute("aria-current", flat);
+
+  orbits.forEach(({ orbit, bead, name }, index) => {
+    const level = levels[frame.detail[index]];
+    orbit.dataset.resolution = level.key;
+    orbit.style.setProperty("--radius", level.radius + "%");
+    bead.setAttribute("aria-label", `${index + 1}. ${name}, ${level.label}`);
+  });
+  paintPassage(frame);
+  paintContext(frame);
+}
+
+budget.addEventListener("input", paintFrame);
+window.addEventListener("pageshow", paintFrame);
+el("back").addEventListener("click", () => selectPassage(pin - 1));
+el("next").addEventListener("click", () => selectPassage(pin + 1));
+el("flat-count").textContent = `${passages.length} of ${passages.length} in FULL`;
+if (location.protocol === "file:") {
+  document.querySelectorAll(".study-nav a").forEach(link => {
+    link.href = link.getAttribute("href") + "index.html";
+  });
+}
+paintFrame();
+el("workspace").hidden = false;
+el("context").hidden = false;
+</script>
+</body>
+</html>
