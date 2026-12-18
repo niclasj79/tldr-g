@@ -30,6 +30,12 @@
   <meta name="twitter:image:alt" content="A luminous glass sphere containing connected points beside the words Visual demo." />
   <script defer src="https://cloud.umami.is/script.js" data-website-id="47bce84d-5f64-42b6-a1a7-40ccbabeb622"></script>
   <script defer src="../assets/living-sphere.js"></script>
+  <style>
+    #studies-title .bead-link {display:inline-grid;place-items:center;width:44px;height:44px;vertical-align:middle;border-radius:50%;text-decoration:none}
+    .bead-link::before {content:"";width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fffbe0,#fbc11e 45%,#975600);box-shadow:0 0 10px #fbc11e80}
+    .bead-link:is(:hover,:focus-visible)::before {transform:scale(1.45)}
+    .bead-link:focus-visible {outline:2px solid #fbc11e}
+  </style>
 </head>
 <body class="glass-hub">
   <header class="glass-header">
@@ -63,7 +69,7 @@
     </div>
 
     <section class="wrap glass-studies" id="studies" aria-labelledby="studies-title">
-      <h2 id="studies-title">Four interactive studies</h2>
+      <h2 id="studies-title">Four interactive <span style="white-space:nowrap">studies<a class="bead-link" href="four-frames.svg" aria-label="Discover the four rendering pipelines" title="Four frames"></a></span></h2>
       <div class="glass-cards">
         <a class="glass-card" href="world-mythology/" aria-labelledby="atlas-title">
           <img src="preview-atlas.webp" width="960" height="570" alt="" />
