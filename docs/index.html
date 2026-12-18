@@ -3,333 +3,305 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>TLDR-G, the knowledge rendering engine: answers you can check</title>
-<meta name="description" content="The knowledge rendering engine, for documents that have to be right. Every answer shows the passages it used, where a later decision replaced an earlier one, and a signed receipt anyone can verify offline. Runs on your own hardware." />
+<title>TLDR-G — Spend less time double-checking AI answers.</title>
+<meta name="description" content="Follow a credit decision from a stale AI answer to a signed receipt the next reviewer can verify. Try TLDR-G Desktop free." />
 <link rel="canonical" href="https://tldr-g.ai/" />
-<link rel="stylesheet" href="style.css" />
-<link rel="stylesheet" href="assets/decision-example.css" />
-<script defer src="assets/decision-example.js"></script>
+<meta name="theme-color" content="#08120f" />
+<link rel="stylesheet" href="assets/credit-review.css" />
+<link rel="stylesheet" href="assets/site-end.css" />
+<script defer src="assets/credit-review.js"></script>
+<script defer src="assets/atlas-sphere.js"></script>
+<script defer src="assets/handoff.js"></script>
+<script defer src="assets/receipt-seal.js"></script>
+<script defer src="assets/living-journey.js"></script>
 <script defer src="assets/forms.js"></script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="47bce84d-5f64-42b6-a1a7-40ccbabeb622"></script>
 <link rel="icon" type="image/svg+xml" href="favicon.svg" />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://tldr-g.ai/" />
-<meta property="og:title" content="TLDR-G — The right document. The wrong decision." />
-<meta property="og:description" content="Know what matters. See what changed. Prove why. Every answer shows the passages it used, which decision applies, and a signed, offline-verifiable receipt." />
+<meta property="og:title" content="TLDR-G — Spend less time double-checking AI answers." />
+<meta property="og:description" content="Follow a credit decision from a stale AI answer to a signed receipt the next reviewer can verify. Try TLDR-G Desktop free." />
 <meta property="og:image" content="https://tldr-g.ai/og.png" />
 <meta property="og:image:type" content="image/png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline The right document. The wrong decision." />
+<meta property="og:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline Spend less time double-checking AI answers." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="TLDR-G — The right document. The wrong decision." />
-<meta name="twitter:description" content="Know what matters. See what changed. Prove why. Every answer shows the passages it used, which decision applies, and a signed, offline-verifiable receipt." />
+<meta name="twitter:title" content="TLDR-G — Spend less time double-checking AI answers." />
+<meta name="twitter:description" content="Follow a credit decision from a stale AI answer to a signed receipt the next reviewer can verify. Try TLDR-G Desktop free." />
 <meta name="twitter:image" content="https://tldr-g.ai/og.png" />
-<meta name="twitter:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline The right document. The wrong decision." />
+<meta name="twitter:image:alt" content="TLDR-G on a dark card: the mark and wordmark, and the headline Spend less time double-checking AI answers." />
+<link rel="preload" href="assets/meeting-table.webp" as="image" fetchpriority="high" />
 <link rel="preload" href="fonts/Geist-latin.woff2" as="font" type="font/woff2" crossorigin />
 </head>
-<body class="fam-home">
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="./"><img class="lockup" src="brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="112" height="30" /></a>
-    <nav>
-      <a href="./">Product</a>
+<body>
+  <canvas id="field" aria-hidden="true"></canvas>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="mast wrap">
+    <a class="identity" href="./"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 593.942 158.9" stroke-linecap="butt" role="img" aria-label="TLDR-G"><path d="M155.945 69.705A64.059 64.059 0 1 1 135.91 32.221" fill="none" stroke="#F2F2F2" stroke-width="6.783"/><path d="M143.623 40.676A64.059 64.059 0 0 1 155.172 65.585" fill="none" stroke="#F2F2F2" stroke-width="6.783"/><path d="M29.389 117.362L146.091 30.98" stroke="#F2F2F2" stroke-width="3.423"/><path d="M80.866 79.26L113.397 102.403" stroke="#F2F2F2" stroke-width="3.423"/><path d="M113.397 102.403L146.764 77.705" stroke="#F2F2F2" stroke-width="3.423"/><path d="M114.232 54.562L146.764 77.705" stroke="#F2F2F2" stroke-width="3.423"/><circle cx="21.64" cy="123.098" r="7.411" fill="none" stroke="#F2F2F2" stroke-width="4.459"/><circle cx="153.84" cy="25.245" r="7.411" fill="none" stroke="#F2F2F2" stroke-width="4.459"/><circle cx="80.866" cy="79.26" r="10.048" fill="#FBC11E"/><circle cx="114.232" cy="54.562" r="10.048" fill="#FBC11E"/><circle cx="113.397" cy="102.403" r="10.048" fill="#FBC11E"/><circle cx="146.764" cy="77.705" r="10.048" fill="#F2F2F2"/><path d="M213.342 114.95V56.73H192.082V43.95H249.862V56.73H228.602V114.95ZM262.302 114.95V43.95H277.502V110.89L269.062 102.17H310.242V114.95ZM325.202 114.95V43.95H349.662Q366.962 43.95 376.262 53.2Q385.562 62.45 385.562 79.55Q385.562 96.55 376.412 105.75Q367.262 114.95 350.262 114.95ZM340.402 102.17H349.662Q360.002 102.17 364.952 96.59Q369.902 91.01 369.902 79.49Q369.902 67.89 364.952 62.31Q360.002 56.73 349.662 56.73H340.402ZM400.802 114.95V43.95H431.902Q439.702 43.95 445.432 46.55Q451.162 49.15 454.292 53.91Q457.422 58.67 457.422 65.15Q457.422 70.07 455.382 73.88Q453.342 77.69 449.782 80.07Q446.222 82.45 441.642 83.07L441.282 82.11Q448.382 82.11 452.102 85.2Q455.822 88.29 456.302 94.59L458.062 114.95H442.582L441.262 96.99Q440.982 92.89 438.742 90.94Q436.502 88.99 431.142 88.99H416.002V114.95ZM416.002 76.21H430.182Q435.722 76.21 438.772 73.66Q441.822 71.11 441.822 66.45Q441.822 61.69 438.732 59.21Q435.642 56.73 429.742 56.73H416.002ZM470.782 91.91V79.63H505.142V91.91ZM549.782 116.55Q539.542 116.55 532.202 111.84Q524.862 107.13 520.932 98.81Q517.002 90.49 517.002 79.55Q517.002 68.85 521.012 60.45Q525.022 52.05 532.562 47.2Q540.102 42.35 550.702 42.35Q559.922 42.35 566.252 45.42Q572.582 48.49 576.392 54.09Q580.202 59.69 581.742 67.25L565.962 67.97Q564.902 62.03 561.362 58.58Q557.822 55.13 550.822 55.13Q544.702 55.13 540.672 58.35Q536.642 61.57 534.652 67.07Q532.662 72.57 532.662 79.55Q532.662 86.63 534.612 92.09Q536.562 97.55 540.642 100.66Q544.722 103.77 551.062 103.77Q555.802 103.77 559.232 101.88Q562.662 99.99 564.652 96.66Q566.642 93.33 566.982 89.11H550.842V78.03H581.942V114.95H572.542L571.702 99.75L573.502 100.55Q572.482 105.29 569.112 108.89Q565.742 112.49 560.752 114.52Q555.762 116.55 549.782 116.55Z" fill="#F2F2F2"/></svg><span>the knowledge rendering engine</span></a>
+    <nav aria-label="Main navigation">
+      <a href="./" aria-current="page">Product</a>
       <a href="organizations/">Organizations</a>
       <a href="builders/">Builders</a>
       <a href="learn/">Learn</a>
       <a href="trust/">Trust</a>
     </nav>
-  </div>
-</header>
+  </header>
 
-<main>
-  <div class="hero-band">
-  <section class="hero wrap hero-split">
-    <div class="hero-text">
-    <p class="eyebrow">The knowledge rendering engine</p>
-    <h1>The right document. The wrong decision.</h1>
-    <p class="tagline"><span class="phrase">Know what matters.</span> <span class="phrase">See what changed.</span> <span class="phrase">Prove why.</span></p>
-    <p class="lede">Your AI quoted the March minutes perfectly. A decision in May changed the launch date.
-      Instead of dumping a stack of files on the table, TLDR-G selects the exact document parts that matter,
-      shows both decisions, and links <em>the line that connects them.</em></p>
-    <div class="cta">
-      <a class="btn" href="#problem">See the decision change</a>
-      <a class="btn ghost" href="organizations/">Explore the Knowledge Health Audit</a>
-    </div>
-    <p class="fineprint">Free desktop app for Windows · Runs on your hardware · With a local model nothing leaves it</p>
-    </div>
-    <!-- A real frame from the desktop app (the demo film's recording): the second question's answer. -->
-    <figure class="hero-frame">
-      <img src="hero-answer.webp" width="1200" height="672" fetchpriority="high"
-           alt="A TLDR-G answer in the desktop app: the March decision is no longer current, because a later decision log entry supersedes it. Below it, the evidence in the receipt.">
-      <figcaption>A real answer in the free desktop app. The lender in it is fictional.</figcaption>
-    </figure>
-  </section>
+  <div class="journey-dock">
+    <button class="motion-control" type="button" aria-label="Pause motion" title="Pause motion" hidden><span aria-hidden="true"></span></button>
+    <a class="audit-float" href="#contact">Book a Knowledge Health Audit <span aria-hidden="true">↗</span></a>
   </div>
 
-  <section id="problem" class="wrap decision-example" aria-labelledby="decision-question" tabindex="-1">
-    <p class="eyebrow">Hägervik Kredit · Fictional lender</p>
-    <h2 id="decision-question">When should the automated affordability check launch?</h2>
-    <fieldset hidden>
-      <legend>As of</legend>
-      <label><input type="radio" name="as-of" value="march" checked /> 5 March 2025</label>
-      <label><input type="radio" name="as-of" value="may" /> 9 May 2025</label>
-    </fieldset>
-    <div class="decision-answer" role="status" aria-atomic="true">
-      <p id="march"><strong>Q4 2025</strong> On 5 March, the council delayed the launch over
-        human review requirements and engineering capacity. <a href="#minutes">Read the March minutes</a></p>
-      <p id="may"><strong>Q3 2025</strong> By 9 May, the council had reversed the delay.
-        The March quote is still accurate, but the new schedule applies.
-        <a href="#decision-log">Read the May decision log</a></p>
-    </div>
-    <div class="decision-sources">
-      <article id="minutes" tabindex="-1">
-        <h3>Product Council minutes · § 2</h3>
-        <time datetime="2025-03-05">5 March 2025</time>
-        <blockquote>“Decision: the automated affordability check is deprioritized from Q2 to Q4 2025.”</blockquote>
-      </article>
-      <article id="decision-log" tabindex="-1">
-        <h3>Decision Log · 2025-042</h3>
-        <time datetime="2025-05-09">9 May 2025</time>
-        <blockquote>“Decision: Automated affordability check (KALP-automation) re-prioritized to Q3 2025.
-          <mark>Supersedes: decision of 2025-03-05 (deprioritize to Q4 2025).</mark>”</blockquote>
-      </article>
-    </div>
-    <p class="muted">The May decision still requires three conditions to be met before release.</p>
-    <p class="decision-links">
-      <a href="#watch">Watch the 3-minute demo</a>
-      <a href="verify/">Verify a receipt</a>
-      <a href="#install">Try it free on your machine</a>
-    </p>
-  </section>
-
-  <!-- The thesis line (founder, line A, 2026-12-11): the back register's one line on home,
-       linking to the Ideas section inside Learn. Every word of it ships: a budget-capped render. -->
-  <section class="wrap thesis">
-    <p class="claim">A game engine never draws the whole world. TLDR-G never hands your AI the whole archive.
-    <a href="learn/#ideas">Where the idea comes from</a></p>
-  </section>
-
-  <!-- The demo film (draft 5, 2026-11-18). Self-hosted on purpose: no third-party player,
-       no cookies, no consent banner on a page about evidence staying where it belongs.
-       The subtitles are burned into the picture. -->
-  <section id="watch" class="wrap">
-    <h2>See it in three minutes</h2>
-    <p>Three questions about a sample lender's documents (fictional). With each answer, one thing you can
-    check: the sources it used, whether the decision still holds, and a signed receipt.</p>
-    <video class="film" controls preload="metadata" playsinline width="1920" height="1080"
-           poster="video/tldr-g-demo-film-poster.jpg">
-      <source src="video/tldr-g-demo-film.mp4" type="video/mp4" />
-      Your browser can't play this video. <a href="video/tldr-g-demo-film.mp4">Download it (MP4, 19 MB)</a>.
-    </video>
-    <details class="transcript">
-      <summary>Read the transcript</summary>
-      <p>Hi, I'm Niclas. I built TLDR-G, the knowledge rendering engine. Let me show you what it does, on a small set of made-up documents.</p>
-      <p>TLDR-G sits between your documents and an AI model. When you ask a question, it picks out the evidence the model needs, and it shows you what it picked. So you can check what an answer is based on, instead of just trusting it.</p>
-      <p>For this demo, we made up a lender, Hägervik Kredit. Nine documents. In March, their council pushed back an automated affordability check. In May, they reversed that. And we added one document that looks relevant and isn't: a vendor assessment on the same topic. That's our decoy. I'll ask three questions, and for each one I'll show you something you can check.</p>
-      <p>First: why was the check pushed back? Here's the answer. Two reasons, both from the March meeting notes. And it mentions that the decision was reversed later, which is easy to miss. So what did the model actually get? This panel lists every passage it was given. The vendor assessment is here, so the model saw it. The answer doesn't cite it. It cites the meeting notes. Up here, you can see this run uses a cloud model, so you can see where your evidence goes.</p>
-      <p>Second: does that decision still hold? The answer says March was reversed in May, and it points to the decision log. Let's check that. I open the decision log straight from the answer, and here's the line: this entry supersedes the March decision. That's the source itself.</p>
-      <p>Third, and this is the one people remember: what was the board's position? There is no board in these documents. And the answer says so. It doesn't invent one. You can check that too. These are the nine documents it was given. None of them mentions a board.</p>
-      <p>So how do you prove later what the model was given? Every answer here gets a signed receipt, with the question and fingerprints of the evidence. It's signed before the model is even asked. I click Verify, and all seven checks pass. You can also export it and check it offline, with a small standalone verifier. No server, no account. Watch this: I change one character in the question, and it fails. Put it back, and it passes.</p>
-      <p>To be clear, this proves what went into the answer. Whether the answer is right is still your reviewers' call.</p>
-      <p>One last thing: the engine runs on your machine. I used a cloud model to write these answers. If your evidence has to stay in-house, pick a local model, or take just the context, with no model at all.</p>
-      <p>That's TLDR-G. To try it on your own documents, go to tldr-g.ai.</p>
-    </details>
-  </section>
-
-  <!-- Band image: macro graph zoom-out mood artwork. -->
-  <div class="graph-band">
-  <section id="how" class="wrap">
-    <h2>Three checks on every answer</h2>
-    <div class="grid">
-      <div class="card">
-        <h3>Know what matters</h3>
-        <svg class="diagram" viewBox="0 0 240 110" role="img" aria-label="Many passages in your documents, dimmed; three of them lit and joined to the answer">
-          <g class="dim"><rect x="12" y="14" width="16" height="12" rx="2"/><rect x="34" y="14" width="16" height="12" rx="2"/><rect x="78" y="14" width="16" height="12" rx="2"/><rect x="100" y="14" width="16" height="12" rx="2"/><rect x="122" y="14" width="16" height="12" rx="2"/><rect x="12" y="36" width="16" height="12" rx="2"/><rect x="34" y="36" width="16" height="12" rx="2"/><rect x="56" y="36" width="16" height="12" rx="2"/><rect x="78" y="36" width="16" height="12" rx="2"/><rect x="100" y="36" width="16" height="12" rx="2"/><rect x="122" y="36" width="16" height="12" rx="2"/><rect x="12" y="58" width="16" height="12" rx="2"/><rect x="34" y="58" width="16" height="12" rx="2"/><rect x="56" y="58" width="16" height="12" rx="2"/><rect x="78" y="58" width="16" height="12" rx="2"/><rect x="122" y="58" width="16" height="12" rx="2"/><rect x="12" y="80" width="16" height="12" rx="2"/><rect x="56" y="80" width="16" height="12" rx="2"/><rect x="78" y="80" width="16" height="12" rx="2"/><rect x="100" y="80" width="16" height="12" rx="2"/><rect x="122" y="80" width="16" height="12" rx="2"/></g>
-          <g class="lit"><rect x="56" y="14" width="16" height="12" rx="2"/><rect x="100" y="58" width="16" height="12" rx="2"/><rect x="34" y="80" width="16" height="12" rx="2"/></g>
-          <g class="link"><path d="M72 20 C 150 20, 160 50, 190 52"/><path d="M116 64 C 150 64, 160 56, 190 56"/><path d="M50 86 C 150 86, 160 62, 190 60"/></g>
-          <rect class="node" x="190" y="42" width="40" height="26" rx="4"/><text x="210" y="59">answer</text>
+  <main id="main">
+    <section class="intro" id="intro" data-track aria-label="TL;DR">
+      <div class="chapter-run">
+        <div class="hero-vista" data-scene="hero" aria-hidden="true">
+          <div class="meeting" data-cue="0 0 57 87"></div>
+          <img class="desk" src="assets/credit-review-desk.webp" width="1280" height="853" alt="" data-cue="55 86" />
+        </div>
+        <svg class="pen-trace" data-cue="83 99" aria-hidden="true">
+          <path pathLength="1" />
         </svg>
-        <p>Every answer lists the passages it was given. One click opens each one at its source,
-        in the exact document.</p>
+        <div class="hero-copy wrap">
+          <p class="eyebrow"><strong>TL;DR</strong></p>
+          <h1>Spend less time <em>double-checking</em> AI answers.</h1>
+          <p class="promise">TLDR-G shows you which passages your AI used. You can send them to a colleague in a signed receipt.</p>
+          <ul class="takeaways">
+            <li data-cue="3 18">See which version of a policy the answer cites.</li>
+            <li data-cue="27 42">Check the exact wording before you sign off.</li>
+            <li data-cue="51 66">Let your colleague check the same passages.</li>
+          </ul>
+        </div>
+        <span class="scroll-hint wrap" aria-hidden="true" data-cue="0 0 0 13">Scroll to explore</span>
       </div>
-      <div class="card">
-        <h3>See what changed</h3>
-        <svg class="diagram" viewBox="0 0 240 110" role="img" aria-label="A March decision struck through, and the May decision that supersedes it, lit">
-          <line class="axis" x1="10" y1="96" x2="230" y2="96"/>
-          <line class="axis" x1="50" y1="92" x2="50" y2="100"/><line class="axis" x1="190" y1="92" x2="190" y2="100"/>
-          <text class="tick" x="50" y="108">March</text><text class="tick" x="190" y="108">May</text>
-          <rect class="doc dim-doc" x="14" y="14" width="72" height="64" rx="4"/>
-          <line class="dim" x1="24" y1="30" x2="76" y2="30"/><line class="struck" x1="24" y1="44" x2="72" y2="44"/><line class="dim" x1="24" y1="58" x2="62" y2="58"/>
-          <rect class="doc" x="154" y="14" width="72" height="64" rx="4"/>
-          <line class="dim" x1="164" y1="30" x2="216" y2="30"/><rect class="hl" x="160" y="38" width="60" height="12" rx="2"/><line class="lit-line" x1="164" y1="44" x2="212" y2="44"/><line class="dim" x1="164" y1="58" x2="202" y2="58"/>
-          <path class="link arrow" d="M152 50 L 90 50" marker-end="url(#arr-c)"/>
-          <text class="tag-t" x="120" y="42">supersedes</text>
-          <defs><marker id="arr-c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker></defs>
-        </svg>
-        <p>When a decision was later reversed, you read the line that reversed it, highlighted in
-        the document itself.</p>
+    </section>
+
+    <section class="reality wrap" id="reality" data-track aria-labelledby="reality-title">
+      <div class="chapter-run">
+        <header class="chapter">
+          <p class="eyebrow">The reality check</p>
+          <h2 id="reality-title">Trying to keep up with too much AI output at work? <em>The verification tax is real.</em></h2>
+        </header>
+        <div class="sequence">
+          <div class="numbers" data-cue="0 0 29 36">
+            <div class="metrics">
+              <article class="metric" data-cue="-4 5">
+                <b>37%</b>
+                <p>of AI time savings offset by rework, estimated</p>
+                <a href="https://mb.cision.com/Public/23916/4309334/9fe00b14fe0000f0.pdf#page=3" target="_blank" rel="noopener noreferrer">Workday / Hanover · 2026 ↗</a>
+              </article>
+              <article class="metric" data-cue="9 15">
+                <b>25%</b>
+                <p>of the workweek spent searching for information, estimated</p>
+                <a href="https://www.atlassian.com/blog/wp-content/uploads/2025/03/the-state-of-teams-2025.pdf#page=8" target="_blank" rel="noopener noreferrer">Atlassian · 2025 ↗</a>
+              </article>
+              <article class="metric" data-cue="17 23">
+                <b>17–33%</b>
+                <p>hallucination rate across three tested legal AI tools</p>
+                <a href="https://doi.org/10.1111/jels.12413" target="_blank" rel="noopener noreferrer">Magesh et al. · 2025 ↗</a>
+              </article>
+            </div>
+          </div>
+          <figure class="shipment" data-cue="36 43 54 61">
+            <img src="assets/dispatch.webp" width="1672" height="941" alt="A worker checks the paperwork before releasing a crate for shipment." loading="lazy" />
+            <figcaption>“The crate is ready.<br> <em>Is it cleared to ship?”</em></figcaption>
+          </figure>
+          <figure class="tax" data-cue="61 67">
+            <figcaption>
+              <h3>The growing cost of being unsure.</h3>
+              <p>Before AI, output and actions were signed and checked by strict human routines. With more and more output generated by AI, the checking adds up.</p>
+            </figcaption>
+            <div class="tax-visual" data-scene="tax" aria-hidden="true"></div>
+          </figure>
+        </div>
       </div>
-      <div class="card">
-        <h3>Prove why</h3>
-        <svg class="diagram" viewBox="0 0 240 110" role="img" aria-label="The question and its evidence are signed first; only then is the model asked for the answer">
-          <rect class="node" x="8" y="20" width="58" height="22" rx="4"/><text x="37" y="35">question</text>
-          <rect class="node" x="8" y="56" width="58" height="22" rx="4"/><text x="37" y="71">evidence</text>
-          <path class="link" d="M66 31 C 80 31, 82 49, 95 49"/><path class="link" d="M66 67 C 80 67, 82 49, 95 49"/>
-          <circle class="seal" cx="110" cy="49" r="15"/><path class="seal-check" d="M103 49 l5 5 l9 -10"/>
-          <text class="tick" x="110" y="80">signed first</text>
-          <path class="link" d="M125 49 L 144 49" marker-end="url(#arr-p)"/>
-          <rect class="node dim-node" x="146" y="38" width="40" height="22" rx="4"/><text class="muted-t" x="166" y="53">model</text>
-          <path class="link" d="M186 49 L 194 49" marker-end="url(#arr-p)"/>
-          <rect class="node" x="196" y="38" width="40" height="22" rx="4"/><text x="216" y="53">answer</text>
-          <text class="tick" x="191" y="80">then asked</text>
-          <defs><marker id="arr-p" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L8 4 L0 8 z" class="arrowhead"/></marker></defs>
-        </svg>
-        <p>Each answer gets a signed receipt of the question and its evidence, made before any model
-        is asked. Anyone can verify it offline.</p>
-      </div>
+    </section>
+
+    <div class="beats">
+      <section class="step" id="problem" data-track aria-labelledby="request-title">
+        <div class="chapter-run">
+          <header class="chapter wrap">
+            <p class="eyebrow">Sample case: credit review</p>
+            <h2 id="request-title">“Can we raise the client’s <em>credit limit?”</em></h2>
+          </header>
+          <p class="lead wrap" id="watch">It’s 11:15. A client wants to raise their limit from €250,000 to €400,000. The analyst’s recommendation is due at noon. The cash-flow forecast is missing.</p>
+          <figure class="decision-vista wrap" data-scene="question" data-cue="-11 15">
+            <figcaption class="decision-amount">
+              <span>Requested increase</span>
+              <strong>€250,000 <i>→</i> <b data-cue="19 38">€400,000</b></strong>
+            </figcaption>
+          </figure>
+          <div class="answer evidence" data-emit="ice" data-cue="49 71">
+            <p class="cue">First AI answer · 11:15</p>
+            <strong>“Approve the increase.”</strong>
+            <p>The AI cites a meeting note from five minutes ago.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="policy" data-track aria-labelledby="policy-title">
+        <div class="chapter-run">
+          <header class="chapter wrap">
+            <p class="eyebrow">The governing clause</p>
+            <h2 id="policy-title">“Which rule <em>applies?”</em></h2>
+          </header>
+          <div class="evidence-world wrap" data-scene="policy">
+            <article class="source conflict evidence" data-cue="-10 15">
+              <p class="cue">Credit meeting note · 11:10</p>
+              <blockquote>“Signed management accounts are sufficient.”</blockquote>
+              <p class="annotation" data-cue="37 48">The note quotes the old policy. Its replacement took effect at 09:00.</p>
+            </article>
+            <article class="source governing evidence" data-cue="23 41">
+              <p class="cue">Credit policy v3 §4.2 · Effective 09:00</p>
+              <blockquote><mark>“Hold credit-limit increases above €250,000</mark> until Risk has reviewed a current 13-week cash-flow forecast.”</blockquote>
+            </article>
+          </div>
+          <p class="ruling wrap" data-cue="67 83"><strong>“Put the increase on hold.”</strong> The meeting note came later, but it can’t override the policy.</p>
+        </div>
+      </section>
+
+      <section class="step" id="receipt" data-track aria-labelledby="receipt-title">
+        <div class="chapter-run">
+          <header class="chapter wrap">
+            <p class="eyebrow">The signed receipt</p>
+            <h2 id="receipt-title">“Why the <em>hold?”</em></h2>
+          </header>
+          <p class="lead wrap">The analyst sends Risk the decision and the clause in a signed receipt.</p>
+          <div class="sealed-record wrap">
+            <div class="receipt-vista" data-scene="seal" aria-hidden="true"></div>
+            <article class="receipt" id="offline" data-cue="42 53">
+              <p class="cue">Demo receipt · <span id="receipt-case" data-emit="gold">CR-47</span> · 11:20</p>
+              <h3>“Hold the €400,000 request.”</h3>
+              <p class="scope">Credit policy v3 §4.2. Reopen after Risk reviews the current 13-week cash-flow forecast.</p>
+              <ol class="receipt-checks" id="verdict" aria-label="Signature checks">
+                <li class="original">Verify original<small>Original · CR-47</small></li>
+                <li class="edited">1-byte tamper<small>Edited · CR-48</small></li>
+              </ol>
+              <p class="scope">Only the last digit of the case number changes, from CR-47 to CR-48.</p>
+              <p class="scope limit">This sample signs the decision. TLDR-G signs the evidence. Reviewers still decide whether the evidence is factually correct, complete and current.</p>
+              <a class="proof-link" href="verify/">Open the offline verifier</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="step" id="handoff" data-track aria-labelledby="handoff-title">
+        <div class="chapter-run">
+          <header class="chapter wrap">
+            <p class="eyebrow">MCP handoffs · Illustrative workflow</p>
+            <h2 id="handoff-title">“Do I have to <em>check it all again?”</em></h2>
+          </header>
+          <p class="lead wrap">An AI agent sends the case to a Risk reviewer using the Model Context Protocol (MCP).</p>
+          <div class="handoff-world wrap">
+            <article class="route tree">
+              <div>
+                <p class="cue">Without the receipt</p>
+                <h3>Start over</h3>
+                <p>The reviewer has to find the policy and work out which version applied at 11:15.</p>
+              </div>
+              <div class="handoff-vista" data-scene="handoff" aria-hidden="true"></div>
+            </article>
+            <article class="route line" data-cue="53 64">
+              <div>
+                <p class="cue">With signed receipt</p>
+                <h3>One auditable line</h3>
+                <p>The reviewer checks the signature, opens §4.2 and sees exactly which forecast is missing.</p>
+              </div>
+              <div class="handoff-vista" data-scene="line" aria-hidden="true">
+                <ol class="route-stops"><li>Credit analyst</li><li>AI agent · MCP</li><li>Risk reviewer</li></ol>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
     </div>
 
-    <!-- A frame from the demo film's recording: every passage the first answer was given. -->
-    <figure class="feature wide">
-      <img src="context-list.webp" width="1200" height="530" loading="lazy"
-           alt="The list of passages read into the context for an answer: seven documents, two marked cited and five marked read, including a vendor assessment the answer did not cite">
-      <figcaption>
-        <h3>Know what matters, passage by passage</h3>
-        <p>Every passage the model was given is listed under the answer, and marked cited or read.
-        The vendor assessment was given to the model; the answer does not cite it.</p>
-        <p class="fineprint">A frame from the demo film. Hägervik Kredit is a fictional sample lender.</p>
-      </figcaption>
-    </figure>
-  </section>
-  </div>
-
-  <!-- Receipt diptych: take 3's frames of the standalone verifier (2026-11-18), the same page as verify.html in the SDK repo. -->
-  <section class="wrap band" id="receipt">
-    <h2>Verify the receipt yourself</h2>
-    <p>The receipt proves what went in. Whether the answer is right stays your reviewers' call. The
-    verifier is open source and needs no server and no account, so you can check our work without
-    trusting us.</p>
-    <div class="cta">
-      <a class="btn ghost" href="verify/">Open the verifier in your browser</a>
-    </div>
-    <div class="diptych">
-      <figure>
-        <img src="receipt-valid.png" width="1260" height="960" loading="lazy" alt="The offline verifier showing VALID: this file has not changed since it was signed." />
-        <figcaption class="fineprint">VALID: nothing changed since it was signed.</figcaption>
-      </figure>
-      <figure>
-        <img src="receipt-invalid.png" width="1260" height="960" loading="lazy" alt="The offline verifier showing INVALID after one word of the question was changed." />
-        <figcaption class="fineprint">INVALID: one word changed, and the check fails.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="edges" class="wrap band">
-    <h2>Where do you start?</h2>
-    <hr class="family-rule" />
-    <div class="grid">
-      <div class="card">
-        <h3>I answer for documents that must be right</h3>
-        <p>Start with a fixed-fee audit of one document set: what is out of date, what conflicts,
-        and the recommended fix for each. Then a pilot, then a server of your own.</p>
-        <p><a class="btn small" href="organizations/">For organizations</a></p>
+    <section id="install" class="wrap desktop" aria-labelledby="install-title">
+      <div data-track>
+        <div class="chapter-run">
+          <header class="chapter">
+            <p class="eyebrow">TLDR-G Desktop</p>
+            <h2 id="install-title">Try it free on <em>one document set.</em></h2>
+          </header>
+          <p class="lead">Choose a folder you know well. Ask a question you’ve had to look up before. Desktop is free for individual use, including at work.</p>
+          <ol class="onboarding">
+            <li data-cue="5 16"><div class="onboarding-vista" data-scene="cockpit" aria-hidden="true"></div><h3>Open Cockpit</h3><p>Install TLDR-G Desktop for Windows and open your workspace.</p></li>
+            <li data-cue="19 30"><div class="onboarding-vista" data-scene="models" aria-hidden="true"></div><h3>Choose a model</h3><p>Cockpit downloads the engine models. Use context only, a local model or an online provider.</p></li>
+            <li data-cue="33 44"><div class="onboarding-vista" data-scene="import" aria-hidden="true"></div><h3>Import one folder</h3><p>In v0.4.0, import is manual. Re-import changed sources to keep them current.</p></li>
+            <li data-cue="47 58"><div class="onboarding-vista" data-scene="inspect" aria-hidden="true"></div><h3>Check an answer</h3><p>Follow a passage back to its source. Export the evidence as a signed receipt.</p></li>
+            <li data-cue="61 72"><div class="onboarding-vista" data-scene="chat" aria-hidden="true"></div><h3>Connect your AI chat</h3><p>Use <a href="learn/">MCP</a> to let a compatible chat client ask your local engine for evidence.</p></li>
+            <li data-cue="75 86"><div class="onboarding-vista" data-scene="agents" aria-hidden="true"></div><h3>Hand off to an agent</h3><p>Pass the receipt along so the next agent or reviewer can check the same evidence.</p></li>
+          </ol>
+        </div>
       </div>
-      <div class="card">
-        <h3>I build AI systems and agents</h3>
-        <p>Plug the free engine into your own agent, and see how we ship with a team of AI coding
-        agents under gates they cannot talk their way past.</p>
-        <p><a class="btn small ghost" href="builders/">For builders</a></p>
-      </div>
-    </div>
-  </section>
-
-  <section id="install" class="wrap">
-    <div id="yours" class="split">
-      <div>
-        <h2>Try it free on one document set</h2>
-        <p>
-          Bring one set of documents you need to get right: contracts, engineering specifications,
-          policies, a case file. Like a sharp executive assistant, TLDR-G does not dump a pile on the
-          table — it selects the exact document parts that matter, flags where a later decision
-          replaced an earlier one, and traces every line back to its source.
-        </p>
-        <p>
-          It runs on your hardware, and the app shows on every page where your evidence goes.
-          Answers come from a local model or a cloud model you choose — or take just the selected
-          document parts and signed receipt, with no model at all.
-        </p>
-      </div>
-      <!-- Mood artwork: sovereign cube. -->
-      <img class="mood" src="sovereign-cube.webp" width="876" height="656" loading="lazy"
-           alt="A small glass cube on a dark desk, holding a miniature city of document stacks lit gold from within">
-    </div>
-    <div class="grid">
-      <div class="card">
-        <h3>Download free (Windows)</h3>
-        <p>The desktop app, plus an MCP server and an HTTP API for your own AI tools.</p>
-        <details class="req-details">
-          <summary>System requirements (v0.3.3)</summary>
-          <p class="fineprint">Windows 10/11 (64-bit). A recent NVIDIA GPU with at least 4&nbsp;GB of memory is recommended; it also runs on the CPU alone, more slowly. 16&nbsp;GB RAM recommended. About 12&nbsp;GB of free disk, including about 4.6&nbsp;GB of models that download once on first launch.</p>
+      <div class="desktop-actions">
+        <a class="btn primary" href="https://github.com/niclasj79/tldr-g/releases/tag/v0.4.0">Download free for Windows</a>
+        <details>
+          <summary>System requirements (v0.4.0)</summary>
+          <p class="detail-content">Windows 10 or 11 (64-bit). Allow about 12 GB of free disk space for the installer, app and engine models. We recommend 16 GB of RAM and an NVIDIA GPU with at least 4 GB of VRAM. Imports and queries also run on CPU alone, more slowly. Optional local answer models need additional space and memory. If you choose an online provider, your question and selected passages go to that provider. The <a href="learn/">installation guides</a> cover offline setup.</p>
         </details>
-        <p><a class="btn small" href="https://github.com/niclasj79/tldr-g/releases">Download free</a></p>
       </div>
-      <div class="card">
-        <h3>See it on your documents first</h3>
-        <p>A 30-minute walkthrough: you bring the workflow, we show you the answers and the checks.</p>
-        <p><a class="btn small ghost" href="https://calendar.app.google/UdWiMQgksRuur9eb9" target="_blank" rel="noopener">Book a 30-minute call</a></p>
-        <p class="fineprint">Or email <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G%20demo">niclas@tldr-g.ai</a>.</p>
+    </section>
+
+    <section id="organizations" class="organization wrap" aria-labelledby="organization-title">
+      <div class="triptych" aria-hidden="true">
+        <div class="meeting"></div><div class="desk"></div><div class="dispatch"></div>
       </div>
-    </div>
-    <p class="fineprint">Developers: the <a href="https://github.com/niclasj79/tldr-g">open SDK</a> (Apache-2.0) has the receipt formats and the offline verifier. Setup guides are on the <a href="learn/">Learn</a> page.</p>
-  </section>
+      <div class="contact" id="contact" tabindex="-1">
+        <div class="audit-copy">
+          <p class="eyebrow">For organizations</p>
+          <h2 id="organization-title">Knowledge <em>Health Audit.</em></h2>
+          <p>Pick one decision your team makes regularly. We’ll follow the documents people use, flag outdated rules and missing evidence, and show you what to fix first. We’ll check back after the changes.</p>
+          <a class="btn primary" href="https://tldr-g.ai/booking">Book a 30-minute call <span aria-hidden="true">↗</span></a>
+          <p class="scope"><a href="organizations/">See the audit scope</a> · <a href="organizations/sv/" lang="sv" hreflang="sv">På svenska</a></p>
+        </div>
+        <form class="contact-form" action="https://api.web3forms.com/submit" method="POST" data-web3forms
+              data-success="Thanks. Your message has been received."
+              data-error="Could not send right now. Please try again or email niclas@tldr-g.ai.">
+          <input type="hidden" name="access_key" value="7045bc90-3722-4be0-a388-e8b062660c83">
+          <input type="hidden" name="subject" value="TLDR-G website enquiry">
+          <input type="hidden" name="from_name" value="tldr-g.ai">
+          <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+          <label for="contact-email">Work email</label>
+          <input id="contact-email" type="email" name="email" required autocomplete="email">
+          <label for="contact-message">What would you like to check?</label>
+          <textarea id="contact-message" name="message" rows="3" required aria-describedby="contact-note"></textarea>
+          <p id="contact-note" class="scope">Leave out confidential documents and details. When you submit via Web3Forms, it processes your email and message. <a href="trust/">Data and privacy</a></p>
+          <button class="btn" type="submit">Send message</button>
+          <p class="form-status" data-form-status role="status" hidden></p>
+        </form>
+      </div>
+    </section>
 
-  <section id="updates" class="wrap">
-    <h2>Follow the releases</h2>
-    <p>New releases and what they change, a few times a year. Read the
-      <a href="https://github.com/niclasj79/tldr-g/releases">release notes</a>, or leave your email below.</p>
-    <form class="signup" action="https://api.web3forms.com/submit" method="POST"
-          data-web3forms
-          data-sending="Subscribing..."
-          data-success="You are on the list for release updates."
-          data-error="Could not submit right now. Please email niclas@tldr-g.ai directly.">
-      <input type="hidden" name="access_key" value="7045bc90-3722-4be0-a388-e8b062660c83" />
-      <input type="hidden" name="subject" value="TLDR-G release updates signup" />
-      <input type="hidden" name="from_name" value="tldr-g.ai release updates" />
-      <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
-      <label class="hp" for="updates-email">Email address</label>
-      <input id="updates-email" type="email" name="email" required autocomplete="email"
-             placeholder="you@organization.com" aria-label="Email address for release updates" />
-      <button class="btn" type="submit">Notify me</button>
-      <p class="form-status" data-form-status role="status" aria-live="polite" hidden></p>
-    </form>
-    <p class="fineprint">No spam: your email is used only for release updates, and you can
-      unsubscribe anytime.</p>
-  </section>
-</main>
+    <section class="graph" id="visual-demo" aria-labelledby="graph-title">
+      <div class="wrap">
+        <div class="chapter-run">
+          <header class="chapter">
+            <p class="eyebrow">The graph — a visual interactive demo</p>
+            <h2 id="graph-title">Presenting <em>G</em> in TLDR-G.</h2>
+          </header>
+        </div>
+        <p class="lead">See how it works on the inside. Explore world mythology, learn about variable resolution graphs and see the connections between concepts, people and events come to life.</p>
+        <a class="atlas-link" href="visual-demo/">
+          <div class="living-sphere" id="atlas-viewport" aria-hidden="true">
+            <img class="sphere-poster" src="assets/living-sphere.webp" width="720" height="600" alt="" loading="lazy" />
+          </div>
+          <span class="btn primary graph-cta">Get a look under the hood of TLDR-G <span aria-hidden="true">↗</span></span>
+        </a>
+      </div>
+    </section>
+  </main>
 
-<footer class="wrap">
-  <div class="foot-grid">
-    <div>
-      <img class="lockup" src="brand/tldrg-lockup-dark.svg" alt="TLDR-G" width="104" height="28" />
-      <p class="muted">The knowledge rendering engine. Built in Sweden 🇸🇪 · Runs on your machine.</p>
-    </div>
-    <div>
-      <p class="muted">Connect</p>
-      <a href="https://github.com/niclasj79/tldr-g">GitHub</a><br/>
-      <a href="mailto:niclas@tldr-g.ai?subject=TLDR-G">Email: niclas@tldr-g.ai</a>
-    </div>
-    <div>
-      <p class="muted">Read</p>
-      <a href="organizations/">Organizations</a><br/>
-      <a href="builders/">Builders</a><br/>
-      <a href="learn/">Learn</a><br/>
-      <a href="trust/">Trust</a><br/>
-      <a href="release-check/">Release Check</a><br/>
+  <footer class="site-end wrap">
+    <p>TLDR-G · The knowledge rendering engine · Built in Sweden</p>
+    <div id="updates">
       <a href="https://github.com/niclasj79/tldr-g/releases">Release notes</a>
+      <a href="release-check/">Release Check</a>
+      <a href="https://github.com/niclasj79/tldr-g">Open SDK</a>
+      <a href="trust/">Trust</a>
     </div>
-  </div>
-  <p class="muted small">© 2026 · Knowledge that flows without losing truth.</p>
-</footer>
+  </footer>
+  <script type="application/json" id="sample-receipt">{"attestation_version":1,"key_id":"ed25519:a421ce75cb6bab7c","payload":{"case":"CR-47","claim":"Hold the €400,000 credit-limit request.","conflictingSource":{"excerpt":"Signed management accounts are sufficient.","restates":"Credit policy v2","timestamp":"2026-12-16T11:10:00+01:00","title":"Credit meeting note"},"currentLimitEur":250000,"decidedAt":"2026-12-16T11:20:00+01:00","decision":"hold","governingSource":{"clause":"4.2","effectiveAt":"2026-12-16T09:00:00+01:00","excerpt":"Hold credit-limit increases above €250,000 until Risk has reviewed a current 13-week cash-flow forecast.","title":"Credit policy v3"},"reopenWhen":"Risk reviews a current 13-week cash-flow forecast.","requestedLimitEur":400000,"schema":"tldrg-credit-review-demo"},"payload_hash":"sha256:4349f329c11eb097638f68a4c36740ecae4457c9a7b1a9bbddfd9cf9c5f3dda4","payload_type":"portable_artifact","public_key":"TUoIjlyd4nah+tno8kdtNirfW9xO7Yz+R/VMz0Y3cxw=","signature":"OsJWgI5Oij80NW+ZJ+D84vqGxg5QCl9AeqBgCArBlXa+fISpDSbTcrMn2LAzahDyhsoA0NCvsL4SuRhHJoFhAg==","signed_at":"2026-12-16T11:20:00+01:00","signed_by":"ed25519:a421ce75cb6bab7c"}</script>
 </body>
 </html>
